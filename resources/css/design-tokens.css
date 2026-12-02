@@ -1,0 +1,177 @@
+/*
+ * Design tokens for the app.
+ *
+ * Source of truth for design rules: design/DESIGN.md (exported from Google Stitch).
+ * Keep the values here in sync with that file, and add new tokens here instead of
+ * hardcoding colors, fonts, radii, or spacing in Blade views.
+ *
+ * The names mirror the Stitch Tailwind config, so utilities in the exported screens
+ * (bg-surface, text-primary, px-margin, font-headline-lg, text-body-md, ...) work
+ * unchanged in Blade.
+ */
+
+@theme {
+    /* Brand colors — blue from the app logo */
+    --color-primary: #072a7e;
+    --color-primary-container: #0b5cf5;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #bcd0ff;
+    --color-primary-fixed: #dbe6ff;
+    --color-primary-fixed-dim: #b2c8ff;
+    --color-on-primary-fixed: #001947;
+    --color-on-primary-fixed-variant: #0b3fa8;
+    --color-inverse-primary: #aec8ff;
+    --color-surface-tint: #0b5cf5;
+
+    /* Secondary (gold ribbon / highlight) */
+    --color-secondary: #7a4b00;
+    --color-secondary-container: #ffc21a;
+    --color-on-secondary: #ffffff;
+    --color-on-secondary-container: #5c3b00;
+    --color-secondary-fixed: #ffe7a3;
+    --color-secondary-fixed-dim: #ffd24d;
+    --color-on-secondary-fixed: #2a1d00;
+    --color-on-secondary-fixed-variant: #6b4a00;
+
+    /* Tertiary (TIU accent) */
+    --color-tertiary: #075985;
+    --color-tertiary-container: #0369a1;
+    --color-on-tertiary: #ffffff;
+    --color-on-tertiary-container: #cfe7ff;
+    --color-tertiary-fixed: #d6ecff;
+    --color-tertiary-fixed-dim: #a5d8ff;
+    --color-on-tertiary-fixed: #00243d;
+    --color-on-tertiary-fixed-variant: #005a8c;
+
+    /* Surfaces */
+    --color-background: #f5f8ff;
+    --color-surface: #f5f8ff;
+    --color-surface-dim: #dce2f2;
+    --color-surface-bright: #f5f8ff;
+    --color-surface-variant: #e2e8f7;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #eef2fc;
+    --color-surface-container: #e8eefb;
+    --color-surface-container-high: #e1e8f8;
+    --color-surface-container-highest: #dae3f5;
+
+    /* Text & outlines */
+    --color-on-background: #0b1633;
+    --color-on-surface: #0b1633;
+    --color-on-surface-variant: #47506b;
+    --color-outline: #6f7893;
+    --color-outline-variant: #c3cbe0;
+    --color-inverse-surface: #232c46;
+    --color-inverse-on-surface: #e8eeff;
+
+    /* Feedback */
+    --color-error: #ba1a1a;
+    --color-error-container: #ffdad6;
+    --color-on-error: #ffffff;
+    --color-on-error-container: #93000a;
+
+    /* Admin brand accents (question bank mockup) */
+    --color-brand-hover: #0747c6;
+    --color-brand-soft: #e4ecff;
+
+    /* Typography families */
+    --font-display-lg: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-headline-lg: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-headline-lg-mobile: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-headline-md: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-headline-sm: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    --font-title-md: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-title-sm: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body-lg: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body-md: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body-sm: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label-md: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label-sm: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-tabular-timer: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Type scale */
+    --text-display-lg: 40px;
+    --text-display-lg--line-height: 48px;
+    --text-display-lg--letter-spacing: -0.02em;
+    --text-display-lg--font-weight: 700;
+
+    --text-headline-lg: 32px;
+    --text-headline-lg--line-height: 40px;
+    --text-headline-lg--letter-spacing: -0.015em;
+    --text-headline-lg--font-weight: 700;
+
+    --text-headline-lg-mobile: 26px;
+    --text-headline-lg-mobile--line-height: 34px;
+    --text-headline-lg-mobile--letter-spacing: -0.01em;
+    --text-headline-lg-mobile--font-weight: 700;
+
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 32px;
+    --text-headline-md--letter-spacing: -0.01em;
+    --text-headline-md--font-weight: 600;
+
+    --text-headline-sm: 20px;
+    --text-headline-sm--line-height: 28px;
+    --text-headline-sm--font-weight: 600;
+
+    --text-title-md: 18px;
+    --text-title-md--line-height: 26px;
+    --text-title-md--font-weight: 600;
+
+    --text-title-sm: 16px;
+    --text-title-sm--line-height: 24px;
+    --text-title-sm--font-weight: 600;
+
+    --text-body-lg: 17px;
+    --text-body-lg--line-height: 28px;
+    --text-body-lg--font-weight: 400;
+
+    --text-body-md: 15px;
+    --text-body-md--line-height: 24px;
+    --text-body-md--font-weight: 400;
+
+    --text-body-sm: 13px;
+    --text-body-sm--line-height: 20px;
+    --text-body-sm--font-weight: 400;
+
+    --text-label-md: 14px;
+    --text-label-md--line-height: 20px;
+    --text-label-md--letter-spacing: 0.01em;
+    --text-label-md--font-weight: 600;
+
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.02em;
+    --text-label-sm--font-weight: 600;
+
+    --text-tabular-timer: 22px;
+    --text-tabular-timer--line-height: 28px;
+    --text-tabular-timer--letter-spacing: 0.04em;
+    --text-tabular-timer--font-weight: 700;
+
+    /* Named spacing from the Stitch layout grid */
+    --spacing-space-xs: 0.25rem;
+    --spacing-space-sm: 0.5rem;
+    --spacing-space-md: 1rem;
+    --spacing-space-lg: 1.5rem;
+    --spacing-space-xl: 2rem;
+    --spacing-margin: 1rem;
+    --spacing-margin-md: 1.5rem;
+    --spacing-margin-lg: 2.5rem;
+    --spacing-gutter: 1rem;
+    --spacing-gutter-md: 1.5rem;
+    --spacing-gutter-lg: 2rem;
+
+    /* Flux accent, aligned with the Stitch primary button */
+    --color-accent: var(--color-primary-container);
+    --color-accent-content: var(--color-primary);
+    --color-accent-foreground: var(--color-on-primary);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-primary);
+    }
+}

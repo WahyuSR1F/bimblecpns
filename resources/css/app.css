@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+@import './design-tokens.css';
+
+@source "../views";
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    /* Admin dashboard palette */
+    --color-primary-dark: #072a7e;
+    --color-primary-light: #e4ecff;
+    --color-surface-subtle: #f5f8ff;
+    --color-border-subtle: #e2e8f7;
+    --color-status-ragu: #f2a93b;
+    --color-pass-green: #1b8755;
+    --color-fail-red: #d9383a;
+    --color-tiu-blue: #2a7fba;
+}
+
+/*
+ * Admin shell palette.
+ * Scoped so the landing page keeps its own surface/primary tokens.
+ */
+.admin-shell {
+    --color-primary: #0b5cf5;
+    --color-surface: #f5f8ff;
+    --color-on-surface: #0b1633;
+    --color-on-surface-variant: #47506b;
+    --color-error: #ba1a1a;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    color-scheme: light;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Global loading overlay animation */
+@keyframes loading-bounce {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.loading-bounce {
+    animation: loading-bounce 0.75s ease-in-out infinite;
+}
+
+@keyframes loading-bar-sweep {
+    0% {
+        transform: translateX(-120%);
+    }
+    100% {
+        transform: translateX(320%);
+    }
+}
+
+.loading-bar {
+    animation: loading-bar-sweep 1.1s ease-in-out infinite;
+}
+
+/* Modal panels pop in with a soft bounce when opened */
+@keyframes modal-bounce-in {
+    0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+    }
+    55% {
+        opacity: 1;
+        transform: translateY(-5px) scale(1.015);
+    }
+    75% {
+        transform: translateY(1px) scale(0.995);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-bounce {
+    animation: modal-bounce-in 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-bounce,
+    .loading-bar,
+    .modal-bounce {
+        animation: none;
+    }
+}
+
+/* Keep native select/option popups readable on the light admin shell,
+ * even when the operating system or browser prefers dark mode. */
+.admin-shell select option {
+    background-color: #ffffff;
+    color: var(--color-on-surface);
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field] {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
