@@ -26,7 +26,7 @@ test('the simulation page lists published question packets from the database', f
     ]);
 
     $question = Question::factory()->create(['category' => $category->code]);
-    $packet->questions()->attach($question->id, ['sort_order' => 1]);
+    $question->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
         ->get('/user/simulasi-ujian')

@@ -67,8 +67,8 @@ test('submitting an exam saves the scored attempt and redirects to the results p
         'answer_key' => 'B',
     ]);
 
-    $packet->questions()->attach($twk->id, ['sort_order' => 1]);
-    $packet->questions()->attach($tkp->id, ['sort_order' => 2]);
+    $twk->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
+    $tkp->update(['question_packet_id' => $packet->id, 'sort_order' => 2]);
 
     $this->actingAs($user);
 

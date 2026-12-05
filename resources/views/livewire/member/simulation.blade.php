@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\ExamCategory;
+use App\Models\Participant;
 use App\Models\QuestionPacket;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -15,6 +16,38 @@ new #[Layout('components.layouts.member', ['title' => 'Simulasi Ujian CAT — AS
     public ?int $selectedPacketId = null;
 
     public ?string $activeSimulationTitle = null;
+
+    /**
+     * Peserta yang tertaut ke akun ini (via email), bila ada.
+     */
+    public function participant(): ?Participant
+    {
+        $email = auth()->user()?->email;
+
+        if ($email === null) {
+            return null;
+        }
+
+        return Participant::query()->where('email', $email)->first();
+    }
+
+    /**
+     * Kunci paket aktif peserta, dipetakan ke slug allowed_plans.
+     */
+    public function planKey(): string
+    {
+        $participant = $this->participant();
+
+        if ($participant === null
+            || $participant->status !== 'active'
+            || ($participant->active_until !== null && $participant->active_until->isPast())) {
+            return 'free';
+        }
+
+        $tier = $participant->tier;
+
+        return in_array($tier, ['bronze', 'silver', 'gold'], true) ? $tier : 'free';
+    }
 
     #[Url(except: 'all')]
     public string $statusFilter = 'all';
@@ -34,6 +67,12 @@ new #[Layout('components.layouts.member', ['title' => 'Simulasi Ujian CAT — AS
             'questions as tiu_count' => fn ($questions) => $questions->where('category', 'TIU'),
             'questions as tkp_count' => fn ($questions) => $questions->where('category', 'TKP'),
         ]);
+
+        $planKey = $this->planKey();
+        $query->where(function ($builder) use ($planKey): void {
+            $builder->whereNull('allowed_plans')
+                ->orWhereJsonContains('allowed_plans', $planKey);
+        });
 
         if (in_array($this->statusFilter, QuestionPacket::statuses(), true)) {
             $query->where('status', $this->statusFilter);
@@ -62,7 +101,14 @@ new #[Layout('components.layouts.member', ['title' => 'Simulasi Ujian CAT — AS
      */
     public function summary(): array
     {
-        $packets = QuestionPacket::query()->withCount('questions')->get();
+        $packets = QuestionPacket::query()
+            ->withCount('questions')
+            ->where(function ($builder): void {
+                $planKey = $this->planKey();
+                $builder->whereNull('allowed_plans')
+                    ->orWhereJsonContains('allowed_plans', $planKey);
+            })
+            ->get();
 
         $publishedPackets = $packets->where('status', 'published');
 
@@ -101,7 +147,17 @@ new #[Layout('components.layouts.member', ['title' => 'Simulasi Ujian CAT — AS
             ])
             ->find($this->selectedPacketId);
 
-        return $packet ? $this->presentPackage($packet, false) : null;
+        if (! $packet) {
+            return null;
+        }
+
+        $allowedPlans = $packet->allowed_plans ?: QuestionPacket::planSlugs();
+
+        if (! in_array($this->planKey(), $allowedPlans, true)) {
+            return null;
+        }
+
+        return $this->presentPackage($packet, false);
     }
 
     public function openInstructionsModal(int $packetId): void
@@ -109,6 +165,12 @@ new #[Layout('components.layouts.member', ['title' => 'Simulasi Ujian CAT — AS
         $packet = QuestionPacket::query()->find($packetId);
 
         if (! $packet || $packet->status !== 'published') {
+            return;
+        }
+
+        $allowedPlans = $packet->allowed_plans ?: QuestionPacket::planSlugs();
+
+        if (! in_array($this->planKey(), $allowedPlans, true)) {
             return;
         }
 

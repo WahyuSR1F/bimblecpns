@@ -26,7 +26,7 @@ test('the discussion page lists published question packets from the database', f
     ]);
 
     $question = Question::factory()->create(['category' => 'TWK']);
-    $packet->questions()->attach($question->id, ['sort_order' => 1]);
+    $question->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
         ->get('/user/pembahasan-soal')
@@ -82,7 +82,7 @@ test('the review modal shows the answer key and explanation of the packet questi
         'options' => ['A' => '34', 'B' => '36', 'C' => '38', 'D' => '40', 'E' => '42'],
     ]);
 
-    $packet->questions()->attach($question->id, ['sort_order' => 1]);
+    $question->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
 
     Livewire::test('member.discussions')
         ->call('openReview', $packet->id)

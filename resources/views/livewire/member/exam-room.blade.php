@@ -66,7 +66,7 @@ new #[Layout('components.layouts.exam', ['title' => 'Ruang Ujian CAT — ASNVERS
             ->get()
             ->sortBy(fn (Question $question): array => [
                 $categoryOrder[$question->category] ?? count($categoryOrder),
-                (int) ($question->pivot->sort_order ?? 0),
+                (int) ($question->sort_order ?? 0),
             ])
             ->values();
     }

@@ -115,11 +115,9 @@ test('question packet shows TWK TIU TKP composition from attached questions', fu
     $tiu = Question::factory()->create(['category' => 'TIU']);
     $tkp = Question::factory()->create(['category' => 'TKP']);
 
-    $packet->questions()->attach([
-        $twk->id => ['sort_order' => 1],
-        $tiu->id => ['sort_order' => 2],
-        $tkp->id => ['sort_order' => 3],
-    ]);
+    $twk->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
+    $tiu->update(['question_packet_id' => $packet->id, 'sort_order' => 2]);
+    $tkp->update(['question_packet_id' => $packet->id, 'sort_order' => 3]);
 
     Volt::test('admin.question-bank')
         ->call('selectPacket', $packet->id)
@@ -171,7 +169,7 @@ test('an administrator can update and delete a question in a packet', function (
         'answer_key' => 'B',
         'explanation' => 'Pembahasan lama',
     ]);
-    $packet->questions()->attach($question->id, ['sort_order' => 1]);
+    $question->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
 
     Volt::test('admin.question-bank')
         ->call('selectPacket', $packet->id)

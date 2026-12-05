@@ -545,91 +545,101 @@ new #[Layout('components.layouts.landing')] class extends Component
 
                 <div data-reveal-group class="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-4">
                     @php
-                        $plans = [
-                            [
-                                'name' => 'Free Trial',
-                                'strike' => null,
-                                'price' => 'Rp 0',
-                                'period' => 'Akses Uji Coba Cepat',
-                                'desc' => 'Evaluasi awal kesiapan ujian tanpa perlu kartu kredit.',
-                                'features' => [
-                                    ['text' => '1x Tryout Standar SKD 110 Soal', 'included' => true],
-                                    ['text' => 'Kunci Jawaban Singkat', 'included' => true],
-                                    ['text' => 'Masa Aktif 7 Hari', 'included' => true],
-                                    ['text' => 'Peta Analisis Titik Lemah', 'included' => false],
-                                    ['text' => 'Akses Tryout Akbar Berhadiah', 'included' => false],
-                                ],
-                                'cta' => 'Coba Gratis Sekarang',
-                                'url' => route('register'),
-                                'style' => 'border-surface-container',
-                                'priceColor' => 'text-on-surface',
-                                'button' => 'border border-surface-container bg-white text-on-surface hover:bg-surface-container-low',
-                                'popular' => false,
-                            ],
-                            [
-                                'name' => 'Paket Bronze',
-                                'strike' => 'Rp 199.000',
-                                'price' => 'Rp 99.000',
-                                'period' => '/ 3 Bulan',
-                                'desc' => 'Paket latihan mandiri dengan paket soal esensial.',
-                                'features' => [
-                                    ['text' => '15 Paket Simulasi CAT Lengkap', 'included' => true],
-                                    ['text' => 'Pembahasan Teks Komprehensif', 'included' => true],
-                                    ['text' => 'Masa Aktif Akun 3 Bulan', 'included' => true],
-                                    ['text' => 'Grafik Riwayat Nilai', 'included' => true],
-                                    ['text' => 'Bimbel Live Zoom Eks Asesor', 'included' => false],
-                                ],
-                                'cta' => 'Pilih Bronze',
-                                'url' => route('register'),
-                                'style' => 'border-surface-container',
-                                'priceColor' => 'text-primary-container',
-                                'button' => 'border border-primary-container/30 bg-white text-primary-container hover:bg-primary-fixed',
-                                'popular' => false,
-                            ],
-                            [
-                                'name' => 'Paket Silver Intensif',
-                                'strike' => 'Rp 349.000',
-                                'price' => 'Rp 179.000',
-                                'period' => '/ 6 Bulan',
-                                'desc' => 'Pilihan utama peserta untuk persiapan intensif menyeluruh.',
-                                'features' => [
-                                    ['text' => '40 Paket CAT Standar BKN', 'included' => true],
-                                    ['text' => 'Video Pembahasan Trik 45 Detik', 'included' => true],
-                                    ['text' => 'Peta Evaluasi Titik Lemah', 'included' => true],
-                                    ['text' => 'Tiket 5x Tryout Akbar Nasional', 'included' => true],
-                                    ['text' => 'Ranking Instansi Real-Time', 'included' => true],
-                                ],
-                                'cta' => 'Pilih Silver Intensif',
-                                'url' => route('register'),
-                                'style' => 'border-2 border-primary-container',
-                                'priceColor' => 'text-primary-container',
-                                'button' => 'bg-primary-container text-on-primary hover:bg-primary',
-                                'popular' => true,
-                            ],
-                            [
-                                'name' => 'Paket Gold VIP Mentoring',
-                                'strike' => 'Rp 599.000',
-                                'price' => 'Rp 299.000',
-                                'period' => '/ 12 Bulan',
-                                'desc' => 'Pendampingan lengkap hingga tahap SKB dan Wawancara.',
-                                'features' => [
-                                    ['text' => 'Semua Fasilitas Paket Silver', 'included' => true],
-                                    ['text' => 'Modul Ujian SKB Sesuai Formasi', 'included' => true],
-                                    ['text' => 'Live Zoom Mingguan Bareng Mentor', 'included' => true],
-                                    ['text' => 'Grup Diskusi Tanya Jawab 24/7', 'included' => true],
-                                    ['text' => 'Masa Aktif 12 Bulan Penuh', 'included' => true],
-                                ],
-                                'cta' => 'Pilih Gold VIP',
-                                'url' => route('register'),
-                                'style' => 'border-surface-container',
-                                'priceColor' => 'text-secondary',
-                                'button' => 'border border-secondary bg-white text-secondary hover:bg-secondary-fixed/20',
-                                'popular' => false,
-                            ],
-                        ];
+                        $landingPackages = \App\Models\Package::query()->active()->ordered()->get();
+
+                        $landingPlans = $landingPackages->isNotEmpty()
+                            ? $landingPackages->map(function (\App\Models\Package $package, int $index): array {
+                                $popular = (bool) $package->is_featured;
+                                $styles = match (true) {
+                                    $popular => [
+                                        'style' => 'border-2 border-primary-container',
+                                        'priceColor' => 'text-primary-container',
+                                        'button' => 'bg-primary-container text-on-primary hover:bg-primary',
+                                    ],
+                                    $package->slug === 'gold' => [
+                                        'style' => 'border-surface-container',
+                                        'priceColor' => 'text-secondary',
+                                        'button' => 'border border-secondary bg-white text-secondary hover:bg-secondary-fixed/20',
+                                    ],
+                                    $package->slug === 'bronze' => [
+                                        'style' => 'border-surface-container',
+                                        'priceColor' => 'text-primary-container',
+                                        'button' => 'border border-primary-container/30 bg-white text-primary-container hover:bg-primary-fixed',
+                                    ],
+                                    default => [
+                                        'style' => 'border-surface-container',
+                                        'priceColor' => 'text-on-surface',
+                                        'button' => 'border border-surface-container bg-white text-on-surface hover:bg-surface-container-low',
+                                    ],
+                                };
+
+                                $period = match (true) {
+                                    $package->isFree() && $package->validity_days !== null => 'Akses Uji Coba '.$package->validity_days.' Hari',
+                                    $package->isFree() => 'Akses Uji Coba Cepat',
+                                    $package->validity_days !== null && $package->validity_days % 365 === 0 => '/ '.($package->validity_days / 365).' Tahun',
+                                    $package->validity_days !== null && $package->validity_days % 30 === 0 => '/ '.($package->validity_days / 30).' Bulan',
+                                    $package->validity_days !== null => '/ '.$package->validity_days.' Hari',
+                                    default => '',
+                                };
+
+                                $ctaUrl = $package->slug === 'free'
+                                    ? route('register')
+                                    : (auth()->check() && ! auth()->user()->hasRole(\App\Enums\UserRole::Admin->value)
+                                        ? route('member.checkout', $package->slug)
+                                        : route('register'));
+
+                                return [
+                                    'name' => $package->name,
+                                    'strike' => $package->list_price ? 'Rp '.number_format($package->list_price, 0, ',', '.') : null,
+                                    'price' => 'Rp '.number_format($package->price, 0, ',', '.'),
+                                    'period' => $period,
+                                    'desc' => $package->description ?: ($package->tagline ?? ''),
+                                    'features' => $package->featureList(),
+                                    'cta' => $package->cta_label ?: 'Pilih '.$package->name,
+                                    'url' => $ctaUrl,
+                                    'style' => $styles['style'],
+                                    'priceColor' => $styles['priceColor'],
+                                    'button' => $styles['button'],
+                                    'popular' => $popular,
+                                ];
+                            })->all()
+                            : collect(config('plans'))->map(function (array $plan, string $key): array {
+                                $popular = (bool) ($plan['highlighted'] ?? false);
+                                $styles = match (true) {
+                                    $popular => ['style' => 'border-2 border-primary-container', 'priceColor' => 'text-primary-container', 'button' => 'bg-primary-container text-on-primary hover:bg-primary'],
+                                    $key === 'gold' => ['style' => 'border-surface-container', 'priceColor' => 'text-secondary', 'button' => 'border border-secondary bg-white text-secondary hover:bg-secondary-fixed/20'],
+                                    $key === 'bronze' => ['style' => 'border-surface-container', 'priceColor' => 'text-primary-container', 'button' => 'border border-primary-container/30 bg-white text-primary-container hover:bg-primary-fixed'],
+                                    default => ['style' => 'border-surface-container', 'priceColor' => 'text-on-surface', 'button' => 'border border-surface-container bg-white text-on-surface hover:bg-surface-container-low'],
+                                };
+
+                                $days = (int) ($plan['validity_days'] ?? 0);
+                                $period = match (true) {
+                                    ($plan['price'] ?? 0) <= 0 && $days > 0 => 'Akses Uji Coba '.$days.' Hari',
+                                    ($plan['price'] ?? 0) <= 0 => 'Akses Uji Coba Cepat',
+                                    $days > 0 && $days % 365 === 0 => '/ '.($days / 365).' Tahun',
+                                    $days > 0 && $days % 30 === 0 => '/ '.($days / 30).' Bulan',
+                                    $days > 0 => '/ '.$days.' Hari',
+                                    default => '',
+                                };
+
+                                return [
+                                    'name' => $plan['name'],
+                                    'strike' => ! empty($plan['list_price']) ? 'Rp '.number_format((int) $plan['list_price'], 0, ',', '.') : null,
+                                    'price' => 'Rp '.number_format((int) ($plan['price'] ?? 0), 0, ',', '.'),
+                                    'period' => $period,
+                                    'desc' => $plan['desc'] ?? '',
+                                    'features' => $plan['features'] ?? [],
+                                    'cta' => $plan['cta'] ?? 'Pilih '.$plan['name'],
+                                    'url' => route('register'),
+                                    'style' => $styles['style'],
+                                    'priceColor' => $styles['priceColor'],
+                                    'button' => $styles['button'],
+                                    'popular' => $popular,
+                                ];
+                            })->values()->all();
                     @endphp
 
-                    @foreach ($plans as $plan)
+                    @foreach ($landingPlans as $plan)
                         <div class="relative flex flex-col justify-between rounded-2xl bg-white p-6 shadow-sm transition-all hover:shadow-md {{ $plan['style'] }} {{ $plan['popular'] ? 'shadow-lg' : '' }}">
                             @if ($plan['popular'])
                                 <div class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary-container px-3.5 py-1 text-[11px] font-bold tracking-wider text-on-primary uppercase shadow-sm">Paling Populer</div>
@@ -679,7 +689,7 @@ new #[Layout('components.layouts.landing')] class extends Component
                         <div class="flex items-center justify-between rounded-2xl border border-surface-container bg-white p-5 shadow-sm">
                             <div>
                                 <span class="text-xs font-medium text-on-surface-variant">Total Prize Pool &amp; Beasiswa</span>
-                                <div class="mt-0.5 text-2xl font-extrabold text-secondary">Rp 10.000.000,-</div>
+                                <div class="mt-0.5 text-2xl font-extrabold text-secondary">Paket Belajar dan Hadiah Menarik</div>
                                 <span class="text-xs text-on-surface-variant">+ Paket Bimbel SKB Gratis untuk Top 50</span>
                             </div>
                             <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary-fixed text-secondary shadow-sm">
@@ -971,24 +981,59 @@ new #[Layout('components.layouts.landing')] class extends Component
     @endif
 
     @if ($landingFlyer)
-        <div x-data="{ open: true }" x-show="open" x-cloak class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4" x-transition.opacity>
-            <div class="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" @click.outside="open = false">
-                <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60" aria-label="Tutup">
-                    <span class="material-symbols-outlined text-[18px]">close</span>
+        <div x-data="{ open: true, zoomed: false, remaining: 30, timer: null }" x-show="open" x-cloak
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             x-init="timer = setInterval(() => { if (!$data.open) { clearInterval($data.timer); return; } if ($data.remaining > 0) $data.remaining--; else { $data.open = false; clearInterval($data.timer); } }, 1000)"
+             class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
+            <div x-show="open" x-cloak
+                 x-transition:enter="transition ease-out duration-300 delay-100"
+                 x-transition:enter-start="opacity-0 scale-90"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-90"
+                 class="relative w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5" @click.outside="open = false">
+                <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur hover:bg-black/60" aria-label="Tutup">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
                 </button>
-                <img src="{{ $landingFlyer->imageUrl() }}" alt="{{ $landingFlyer->title ?? 'Flyer' }}" class="w-full object-cover">
-                @if ($landingFlyer->title)
-                    <div class="px-5 pt-4">
-                        <h3 class="text-lg font-bold text-on-surface">{{ $landingFlyer->title }}</h3>
+                <div class="relative">
+                    <img src="{{ $landingFlyer->imageUrl() }}" alt="{{ $landingFlyer->title ?? 'Flyer' }}" class="h-[720px] max-h-[80vh] w-full object-cover">
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                    @if ($landingFlyer->title)
+                        <div class="absolute inset-x-0 bottom-0 p-5 pr-16">
+                            <div class="flex items-end justify-between gap-3">
+                                <h3 class="text-2xl font-extrabold leading-tight text-white drop-shadow-md">{{ $landingFlyer->title }}</h3>
+                                @if ($landingFlyer->detail_url)
+                                    <a href="{{ $landingFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-primary-container px-3.5 py-2 text-xs font-bold text-on-primary shadow-sm transition-all hover:bg-primary">
+                                        <span>{{ $landingFlyer->detailLabel() }}</span>
+                                        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+                    <button type="button" @click="zoomed = true" class="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur hover:bg-black/60" aria-label="Perbesar gambar">
+                        <span class="material-symbols-outlined text-[20px]">zoom_in</span>
+                    </button>
+                    <div class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur text-sm font-bold">
+                        <span x-text="remaining"></span>
                     </div>
-                @endif
-                @if ($landingFlyer->detail_url)
-                    <div class="p-5 pt-3">
-                        <a href="{{ $landingFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center rounded-xl bg-primary-container px-4 py-2.5 text-sm font-bold text-on-primary shadow-sm transition-all hover:bg-primary">
-                            {{ $landingFlyer->detailLabel() }}
-                        </a>
-                    </div>
-                @endif
+                </div>
+                <div class="h-1.5 w-full bg-surface-container">
+                    <div class="h-full bg-primary-container transition-all duration-1000 ease-linear" :style="'width: ' + (remaining / 30 * 100) + '%'" ></div>
+                </div>
+            </div>
+
+            <div x-show="zoomed" x-cloak x-transition.opacity class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4" @click="zoomed = false">
+                <button type="button" @click="zoomed = false" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40" aria-label="Tutup">
+                    <span class="material-symbols-outlined text-[24px]">close</span>
+                </button>
+                <img src="{{ $landingFlyer->imageUrl() }}" alt="{{ $landingFlyer->title ?? 'Flyer' }}" class="max-h-[90vh] max-w-[90vw] object-contain" @click.stop>
             </div>
         </div>
     @endif

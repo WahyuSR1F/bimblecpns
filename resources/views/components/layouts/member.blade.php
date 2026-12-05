@@ -413,24 +413,59 @@
         </div>
 
         @if ($showMemberFlyer && $memberFlyer)
-            <div x-data="{ open: true }" x-show="open" x-cloak class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4" x-transition.opacity>
-                <div class="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" @click.outside="open = false">
-                    <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60" aria-label="Tutup">
-                        <span class="material-symbols-outlined text-[18px]">close</span>
+            <div x-data="{ open: true, zoomed: false, remaining: 30, timer: null }" x-show="open" x-cloak
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0"
+                 x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100"
+                 x-transition:leave-end="opacity-0"
+                 x-init="timer = setInterval(() => { if (!$data.open) { clearInterval($data.timer); return; } if ($data.remaining > 0) $data.remaining--; else { $data.open = false; clearInterval($data.timer); } }, 1000)"
+                 class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4">
+                <div x-show="open" x-cloak
+                     x-transition:enter="transition ease-out duration-300 delay-100"
+                     x-transition:enter-start="opacity-0 scale-90"
+                     x-transition:enter-end="opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-200"
+                     x-transition:leave-start="opacity-100 scale-100"
+                     x-transition:leave-end="opacity-0 scale-90"
+                     class="relative w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5" @click.outside="open = false">
+                    <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur hover:bg-black/60" aria-label="Tutup">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
                     </button>
-                    <img src="{{ $memberFlyer->imageUrl() }}" alt="{{ $memberFlyer->title ?? 'Flyer' }}" class="w-full object-cover">
-                    @if ($memberFlyer->title)
-                        <div class="px-5 pt-4">
-                            <h3 class="text-lg font-bold text-slate-900">{{ $memberFlyer->title }}</h3>
+                    <div class="relative">
+                        <img src="{{ $memberFlyer->imageUrl() }}" alt="{{ $memberFlyer->title ?? 'Flyer' }}" class="h-[720px] max-h-[80vh] w-full object-cover">
+                        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                        @if ($memberFlyer->title)
+                            <div class="absolute inset-x-0 bottom-0 p-5 pr-16">
+                                <div class="flex items-end justify-between gap-3">
+                                    <h3 class="text-2xl font-extrabold leading-tight text-white drop-shadow-md">{{ $memberFlyer->title }}</h3>
+                                    @if ($memberFlyer->detail_url)
+                                        <a href="{{ $memberFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-[#0B5CF5] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-900">
+                                            <span>{{ $memberFlyer->detailLabel() }}</span>
+                                            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+                        <button type="button" @click="zoomed = true" class="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur hover:bg-black/60" aria-label="Perbesar gambar">
+                            <span class="material-symbols-outlined text-[20px]">zoom_in</span>
+                        </button>
+                        <div class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur text-sm font-bold">
+                            <span x-text="remaining"></span>
                         </div>
-                    @endif
-                    @if ($memberFlyer->detail_url)
-                        <div class="p-5 pt-3">
-                            <a href="{{ $memberFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center rounded-xl bg-[#0B5CF5] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-900">
-                                {{ $memberFlyer->detailLabel() }}
-                            </a>
-                        </div>
-                    @endif
+                    </div>
+                    <div class="h-1.5 w-full bg-slate-100">
+                        <div class="h-full bg-[#0B5CF5] transition-all duration-1000 ease-linear" :style="'width: ' + (remaining / 30 * 100) + '%'" ></div>
+                    </div>
+                </div>
+
+                <div x-show="zoomed" x-cloak x-transition.opacity class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4" @click="zoomed = false">
+                    <button type="button" @click="zoomed = false" class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40" aria-label="Tutup">
+                        <span class="material-symbols-outlined text-[24px]">close</span>
+                    </button>
+                    <img src="{{ $memberFlyer->imageUrl() }}" alt="{{ $memberFlyer->title ?? 'Flyer' }}" class="max-h-[90vh] max-w-[90vw] object-contain" @click.stop>
                 </div>
             </div>
         @endif

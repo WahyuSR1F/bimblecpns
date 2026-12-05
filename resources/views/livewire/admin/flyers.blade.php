@@ -3,9 +3,11 @@
 use App\Models\Flyer;
 use Illuminate\Validation\Rule;
 use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
 
 new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Component
 {
+    use WithFileUploads;
     public string $search = '';
 
     public bool $showFlyerModal = false;
@@ -23,6 +25,8 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
 
     /** @var array<string, mixed> */
     public array $flyerForm = [];
+
+    public $flyerImageFile = null;
 
     public function mount(): void
     {
@@ -66,6 +70,7 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
     public function openCreateModal(): void
     {
         $this->resetFlyerForm();
+        $this->flyerImageFile = null;
         $this->editingFlyerId = null;
         $this->initialFlyerForm = $this->flyerForm;
         $this->showFlyerModal = true;
@@ -76,6 +81,7 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
     {
         $flyer = Flyer::findOrFail($flyerId);
         $this->editingFlyerId = $flyer->id;
+        $this->flyerImageFile = null;
         $this->flyerForm = [
             'title' => $flyer->title ?? '',
             'type' => $flyer->type,
@@ -116,15 +122,28 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
     {
         $validated = $this->validate($this->flyerRules());
 
-        $data = $this->normalizedFlyerData($validated['flyerForm']);
+        try {
+            $data = $this->normalizedFlyerData($validated['flyerForm']);
 
-        if ($this->editingFlyerId !== null) {
-            Flyer::findOrFail($this->editingFlyerId)->update($data);
-        } else {
-            Flyer::create($data);
+            if ($this->flyerImageFile) {
+                $storedPath = $this->flyerImageFile->store('flyers', 'public');
+                $data['image'] = 'storage/'.$storedPath;
+                $this->flyerImageFile = null;
+            }
+
+            if ($this->editingFlyerId !== null) {
+                Flyer::findOrFail($this->editingFlyerId)->update($data);
+                session()->flash('success', 'Flayer berhasil diperbarui.');
+            } else {
+                Flyer::create($data);
+                session()->flash('success', 'Flayer berhasil disimpan.');
+            }
+
+            $this->closeFlyerModal();
+        } catch (\Throwable $e) {
+            report($e);
+            session()->flash('error', 'Gagal menyimpan flayer: '.$e->getMessage());
         }
-
-        $this->closeFlyerModal();
     }
 
     public function confirmDelete(int $flyerId): void
@@ -157,7 +176,8 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
         return [
             'flyerForm.title' => ['nullable', 'string', 'max:255'],
             'flyerForm.type' => ['required', Rule::in(array_keys(Flyer::types()))],
-            'flyerForm.image' => ['required', 'string', 'max:2048'],
+            'flyerForm.image' => ['required_without:flyerImageFile', 'nullable', 'string', 'max:2048'],
+            'flyerImageFile' => ['required_without:flyerForm.image', 'nullable', 'image', 'max:4096'],
             'flyerForm.detail_url' => ['nullable', 'string', 'max:2048'],
             'flyerForm.detail_label' => ['nullable', 'string', 'max:100'],
             'flyerForm.is_active' => ['boolean'],
@@ -196,10 +216,17 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
             'is_active' => true,
             'sort_order' => 0,
         ];
+        $this->flyerImageFile = null;
     }
 }; ?>
 
 <div class="space-y-5">
+    @if (session('success'))
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700 shadow-sm">{{ session('success') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 shadow-sm">{{ session('error') }}</div>
+    @endif
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-[20px] leading-tight font-bold tracking-tight text-on-surface">Manajemen Flayer & Promo</h1>
@@ -292,10 +319,30 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
                         </label>
                     </div>
 
-                    <label class="block text-[12px] font-semibold text-on-surface">Gambar (URL/path)
-                        <input wire:model="flyerForm.image" class="mt-1 h-10 w-full rounded-lg border border-border-subtle px-3 text-[13px]" type="text" placeholder="images/flyers/sample.jpg atau https://...">
-                        @error('flyerForm.image') <span class="mt-1 block text-[11px] text-danger">{{ $message }}</span> @enderror
-                    </label>
+                    <div class="space-y-2">
+                        <label class="block text-[12px] font-semibold text-on-surface">Gambar (URL/path)
+                            <input wire:model="flyerForm.image" class="mt-1 h-10 w-full rounded-lg border border-border-subtle px-3 text-[13px]" type="text" placeholder="images/flyers/sample.jpg atau https://...">
+                            @error('flyerForm.image') <span class="mt-1 block text-[11px] text-danger">{{ $message }}</span> @enderror
+                        </label>
+                        <div class="space-y-2">
+                            <span class="block text-[12px] font-semibold text-on-surface">Atau upload file gambar</span>
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 text-[13px] font-medium text-white shadow-sm transition-colors hover:bg-primary-dark">
+                                <span class="material-symbols-outlined text-[18px]">upload</span>
+                                <span>Pilih Gambar</span>
+                                <input wire:model="flyerImageFile" class="hidden" type="file" accept="image/*">
+                            </label>
+                            <span wire:loading wire:target="flyerImageFile" class="text-[11px] text-on-surface-variant">Mengunggah...</span>
+                            @error('flyerImageFile') <span class="block text-[11px] text-danger">{{ $message }}</span> @enderror
+                        </div>
+                        <div class="flex items-center gap-3">
+                            @if ($flyerImageFile)
+                                <img src="{{ $flyerImageFile->temporaryUrl() }}" alt="Preview" class="h-20 w-20 rounded-lg object-cover ring-1 ring-border-subtle">
+                            @elseif (! empty($flyerForm['image']))
+                                <img src="{{ str_starts_with((string) $flyerForm['image'], 'http') ? $flyerForm['image'] : asset($flyerForm['image']) }}" alt="Preview" class="h-20 w-20 rounded-lg object-cover ring-1 ring-border-subtle" onerror="this.style.display='none'">
+                            @endif
+                        </div>
+                        <p class="text-[11px] text-on-surface-variant">Upload maks 4MB. Jika upload file, URL gambar akan diganti otomatis.</p>
+                    </div>
 
                     <div class="grid gap-4 md:grid-cols-2">
                         <label class="block text-[12px] font-semibold text-on-surface">Link Detail (opsional)

@@ -51,6 +51,10 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'role:admin'])->group(fu
         ->middleware('permission:'.AdminPermission::AuditLogsView->value)
         ->name('anti-cheat');
 
+    Volt::route('error-logs', 'admin.error-logs')
+        ->middleware('permission:'.AdminPermission::AuditLogsView->value)
+        ->name('error-logs');
+
     Volt::route('question-bank', 'admin.question-bank')
         ->middleware('permission:'.AdminPermission::QuestionsView->value)
         ->name('question-bank');

@@ -330,6 +330,23 @@
                                     <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
                                 @endif
                             </a>
+                            <a
+                                href="{{ route('error-logs') }}"
+                                wire:navigate
+                                @class([
+                                    'flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                                    'bg-primary text-white shadow-sm' => request()->routeIs('error-logs'),
+                                    'text-on-surface-variant hover:bg-surface hover:text-on-surface' => ! request()->routeIs('error-logs'),
+                                ])
+                            >
+                                <div class="flex items-center gap-2.5">
+                                    <span class="material-symbols-outlined text-[17px] leading-none">error</span>
+                                    <span>Log Error Sistem</span>
+                                </div>
+                                @if (request()->routeIs('error-logs'))
+                                    <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+                                @endif
+                            </a>
                         </nav>
                     </div>
             </div>
@@ -364,6 +381,7 @@
                     request()->routeIs('payment-settings') => ['section' => 'Pengguna & Transaksi', 'page' => 'Pengaturan Pembayaran'],
                     request()->routeIs('access-control') => ['section' => 'Pengaturan', 'page' => 'Hak Akses & Peran'],
                     request()->routeIs('passing-grade') => ['section' => 'Pengaturan', 'page' => 'Passing Grade & Kategori'],
+                    request()->routeIs('error-logs') => ['section' => 'Pengaturan', 'page' => 'Log Error Sistem'],
                     default => ['section' => null, 'page' => null],
                 };
             @endphp

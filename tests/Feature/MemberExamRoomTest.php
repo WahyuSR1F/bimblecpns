@@ -49,7 +49,7 @@ test('the exam room takes its questions from the selected bank soal packet', fun
         'text' => 'Stimulus asli dari bank soal tentang integritas ASN.',
     ]);
 
-    $packet->questions()->attach($question->id, ['sort_order' => 1]);
+    $question->update(['question_packet_id' => $packet->id, 'sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
         ->get('/user/ruang-ujian?paket='.$packet->id.'&judul='.urlencode($packet->name))

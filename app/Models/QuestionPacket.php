@@ -5,7 +5,7 @@ namespace App\Models;
 use Database\Factories\QuestionPacketFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class QuestionPacket extends Model
 {
@@ -44,14 +44,11 @@ class QuestionPacket extends Model
     }
 
     /**
-     * @return BelongsToMany<Question, $this>
+     * @return HasMany<Question, $this>
      */
-    public function questions(): BelongsToMany
+    public function questions(): HasMany
     {
-        return $this->belongsToMany(Question::class)
-            ->withPivot('sort_order')
-            ->withTimestamps()
-            ->orderByPivot('sort_order');
+        return $this->hasMany(Question::class, 'question_packet_id')->orderBy('sort_order');
     }
 
     /**

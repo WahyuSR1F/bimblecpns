@@ -94,7 +94,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pembahasan Soal — ASNVE
 
         $packet = QuestionPacket::query()
             ->where('status', 'published')
-            ->with(['questions' => fn ($questions) => $questions->orderByPivot('sort_order')])
+            ->with(['questions' => fn ($questions) => $questions->orderBy('sort_order')])
             ->find($this->reviewPacketId);
 
         if (! $packet) {

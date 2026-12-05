@@ -106,11 +106,11 @@ new #[Layout('components.layouts.app')] class extends Component
         }
 
         $selectedPacket = $this->selectedPacketId
-            ? QuestionPacket::with(['questions' => fn ($query) => $query->orderByPivot('sort_order')])->find($this->selectedPacketId)
+            ? QuestionPacket::with(['questions' => fn ($query) => $query->orderBy('sort_order')])->find($this->selectedPacketId)
             : null;
 
         if ($selectedPacket === null && $packets->count() > 0) {
-            $selectedPacket = QuestionPacket::with(['questions' => fn ($query) => $query->orderByPivot('sort_order')])->find($packets->first()?->id);
+            $selectedPacket = QuestionPacket::with(['questions' => fn ($query) => $query->orderBy('sort_order')])->find($packets->first()?->id);
             $this->selectedPacketId = $selectedPacket?->id;
         }
 
@@ -298,6 +298,11 @@ new #[Layout('components.layouts.app')] class extends Component
             $question->status = 'active';
             $question->weight = 5;
             $question->allowed_plans = Question::planSlugs();
+            if ($this->selectedPacketId !== null) {
+                $question->question_packet_id = $this->selectedPacketId;
+                $maxSort = (int) (QuestionPacket::find($this->selectedPacketId)?->questions()->max('sort_order') ?? 0);
+                $question->sort_order = $maxSort + 1;
+            }
         }
 
         $question->text = $validated['questionForm']['text'];
@@ -306,11 +311,6 @@ new #[Layout('components.layouts.app')] class extends Component
         $question->explanation = $validated['questionForm']['explanation'] ?: null;
         $question->options = $options;
         $question->save();
-
-        if ($this->editingQuestionId === null && $this->selectedPacketId !== null) {
-            $maxSort = (int) (QuestionPacket::find($this->selectedPacketId)?->questions()->max('question_question_packet.sort_order') ?? 0);
-            $question->packets()->syncWithoutDetaching([$this->selectedPacketId => ['sort_order' => $maxSort + 1]]);
-        }
 
         session()->flash('success', $this->editingQuestionId !== null
             ? 'Soal berhasil diperbarui.'
@@ -429,7 +429,7 @@ new #[Layout('components.layouts.app')] class extends Component
 
         $path = $this->importFile->store('imports/questions', 'local');
 
-        ImportPacketQuestionsJob::dispatch($this->selectedPacketId, $path, 'local');
+        ImportPacketQuestionsJob::dispatchSync($this->selectedPacketId, $path, 'local');
 
         session()->flash('success', 'Import soal sedang diproses. Progress dapat dilihat pada notifikasi admin.');
         $this->closeImportModal();

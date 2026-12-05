@@ -95,7 +95,7 @@ class ImportPacketQuestionsJob implements ShouldQueue
         $this->progressKey = 'import-questions-'.$this->packetId.'-'.Str::uuid()->toString();
         $this->notificationIds = $this->notifyAdmins(0, 'running', 0, count($rows), $packet->name);
 
-        $nextSort = (int) ($packet->questions()->max('question_question_packet.sort_order') ?? 0);
+        $nextSort = (int) ($packet->questions()->max('sort_order') ?? 0);
         $processed = 0;
         $total = count($rows);
 
@@ -135,6 +135,8 @@ class ImportPacketQuestionsJob implements ShouldQueue
 
                 $question = Question::create([
                     'code' => $code,
+                    'question_packet_id' => $packet->id,
+                    'sort_order' => $nextSort,
                     'text' => $text,
                     'category' => $category,
                     'subtopic' => $subtopic !== '' ? $subtopic : null,
@@ -146,8 +148,6 @@ class ImportPacketQuestionsJob implements ShouldQueue
                     'allowed_plans' => Question::planSlugs(),
                     'options' => $options,
                 ]);
-
-                $packet->questions()->attach($question->id, ['sort_order' => $nextSort]);
 
                 $processed++;
                 $percent = $total > 0 ? (int) round($processed / $total * 100) : 100;

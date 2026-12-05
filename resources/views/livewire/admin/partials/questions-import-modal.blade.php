@@ -4,7 +4,7 @@
             <div class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
                 <div>
                     <h2 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">Import Soal dari File CSV</h2>
-                    <p class="mt-0.5 text-xs text-slate-500">Satu baris = satu soal. Import diproses di background (queue) dan masuk ke paket ini.</p>
+                    <p class="mt-0.5 text-xs text-slate-500">Satu baris = satu soal. Import diproses langsung dan progres dapat dilihat pada notifikasi admin.</p>
                 </div>
                 <button type="button" wire:click="closeImportModal" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup Modal">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>

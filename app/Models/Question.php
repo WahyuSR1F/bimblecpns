@@ -5,7 +5,7 @@ namespace App\Models;
 use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Question extends Model
 {
@@ -17,6 +17,8 @@ class Question extends Model
      */
     protected $fillable = [
         'code',
+        'question_packet_id',
+        'sort_order',
         'text',
         'category',
         'subtopic',
@@ -36,6 +38,7 @@ class Question extends Model
     {
         return [
             'category' => 'string',
+            'sort_order' => 'integer',
             'subtopic' => 'string',
             'difficulty' => 'string',
             'weight' => 'integer',
@@ -84,13 +87,8 @@ class Question extends Model
         return $this->options ?? [];
     }
 
-    /**
-     * @return BelongsToMany<QuestionPacket, $this>
-     */
-    public function packets(): BelongsToMany
+    public function packet(): BelongsTo
     {
-        return $this->belongsToMany(QuestionPacket::class)
-            ->withPivot('sort_order')
-            ->withTimestamps();
+        return $this->belongsTo(QuestionPacket::class, 'question_packet_id');
     }
 }
