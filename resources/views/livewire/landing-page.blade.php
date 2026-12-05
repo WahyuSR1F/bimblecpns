@@ -17,6 +17,8 @@ new #[Layout('components.layouts.landing')] class extends Component
         ? ($isAdmin ? 'Buka Dashboard' : 'Paket & Langganan')
         : 'Coba Tryout Gratis';
 
+    $landingFlyer = \App\Models\Flyer::activeFor('landing');
+
     $totalParticipants = \App\Models\User::count();
     $completedAttempts = \App\Models\ExamAttempt::query()
         ->whereNotNull('completed_at')
@@ -31,10 +33,12 @@ new #[Layout('components.layouts.landing')] class extends Component
         ? round(($passedAttempts / $totalCompletedAttempts) * 100, 1)
         : 0.0;
 
-    $adminWithPhone = \App\Models\User::role(\App\Enums\UserRole::Admin->value)
-        ->whereNotNull('phone')
-        ->where('phone', '!=', '')
-        ->first();
+    $adminWithPhone = \Spatie\Permission\Models\Role::where('name', \App\Enums\UserRole::Admin->value)->where('guard_name', 'web')->exists()
+        ? \App\Models\User::role(\App\Enums\UserRole::Admin->value)
+            ->whereNotNull('phone')
+            ->where('phone', '!=', '')
+            ->first()
+        : null;
     $adminChatUrl = null;
     if ($adminWithPhone?->phone !== null) {
         $digits = preg_replace('/\D+/', '', (string) $adminWithPhone->phone);
@@ -189,15 +193,6 @@ new #[Layout('components.layouts.landing')] class extends Component
                             </div>
                         </template>
                     </div>
-                @else
-                    <a
-                        href="{{ route('login') }}"
-                        wire:navigate
-                        aria-label="Masuk"
-                        class="flex h-9 w-9 items-center justify-center rounded-full border border-surface-container bg-surface-container-low text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary-container"
-                    >
-                        <span class="material-symbols-outlined text-[20px]">person</span>
-                    </a>
                 @endauth
             </div>
         </div>
@@ -929,15 +924,72 @@ new #[Layout('components.layouts.landing')] class extends Component
         </div>
     </footer>
 
+    <style>
+        html { scroll-behavior: smooth; }
+        [data-reveal], [data-reveal-group] > * {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .7s ease, transform .7s ease;
+        }
+        [data-reveal].is-visible, [data-reveal-group] > *.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('[data-reveal]').forEach(function (el) { io.observe(el); });
+            document.querySelectorAll('[data-reveal-group]').forEach(function (group) {
+                Array.from(group.children).forEach(function (child, index) {
+                    child.style.transitionDelay = (index * 90) + 'ms';
+                    io.observe(child);
+                });
+            });
+        });
+    </script>
+
     @if ($adminChatUrl)
         <a
             href="{{ $adminChatUrl }}"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat Admin WhatsApp"
-            class="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#20ba59]"
+            class="fixed bottom-6 right-6 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#20ba59] focus:outline-none focus:ring-2 focus:ring-[#25D366]/50 focus:ring-offset-2"
         >
-            <span class="material-symbols-outlined text-[28px]">chat</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true">
+                <path d="M20.52 3.48A11.94 11.94 0 0 0 12.02 0C5.39 0 .02 5.37.02 12c0 2.12.55 4.19 1.6 6.02L0 24l6.15-1.61A11.95 11.95 0 0 0 12.02 24C18.65 24 24 18.63 24 12c0-3.2-1.24-6.21-3.48-8.52ZM12.02 21.8c-1.82 0-3.6-.49-5.16-1.42l-.37-.22-3.65.96.98-3.56-.24-.37A9.77 9.77 0 0 1 2.22 12c0-5.4 4.4-9.8 9.8-9.8 2.62 0 5.08 1.02 6.93 2.87A9.73 9.73 0 0 1 21.82 12c0 5.4-4.4 9.8-9.8 9.8Zm5.37-7.34c-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.29-.76.95-.93 1.14-.17.2-.34.22-.63.07-.29-.15-1.24-.46-2.36-1.46-.87-.77-1.46-1.73-1.63-2.02-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.2.05-.37-.02-.52-.07-.15-.66-1.59-.9-2.18-.24-.58-.48-.5-.66-.5h-.56c-.2 0-.52.07-.79.37-.27.29-1.04 1.02-1.04 2.49 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.73-.71 1.97-1.39.24-.68.24-1.27.17-1.39-.07-.12-.27-.2-.56-.34Z"/>
+            </svg>
         </a>
+    @endif
+
+    @if ($landingFlyer)
+        <div x-data="{ open: true }" x-show="open" x-cloak class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4" x-transition.opacity>
+            <div class="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" @click.outside="open = false">
+                <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60" aria-label="Tutup">
+                    <span class="material-symbols-outlined text-[18px]">close</span>
+                </button>
+                <img src="{{ $landingFlyer->imageUrl() }}" alt="{{ $landingFlyer->title ?? 'Flyer' }}" class="w-full object-cover">
+                @if ($landingFlyer->title)
+                    <div class="px-5 pt-4">
+                        <h3 class="text-lg font-bold text-on-surface">{{ $landingFlyer->title }}</h3>
+                    </div>
+                @endif
+                @if ($landingFlyer->detail_url)
+                    <div class="p-5 pt-3">
+                        <a href="{{ $landingFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center rounded-xl bg-primary-container px-4 py-2.5 text-sm font-bold text-on-primary shadow-sm transition-all hover:bg-primary">
+                            {{ $landingFlyer->detailLabel() }}
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </div>
     @endif
 </div>

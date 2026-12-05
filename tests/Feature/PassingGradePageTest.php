@@ -5,12 +5,12 @@ use App\Models\Question;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the passing grade page', function () {
-    $this->get('/passing-grade')->assertRedirect('/login');
+    $this->get('/admin/passing-grade')->assertRedirect('/login');
 });
 
 test('administrators can visit the passing grade page', function () {
     $this->actingAs(adminUser())
-        ->get('/passing-grade')
+        ->get('/admin/passing-grade')
         ->assertOk()
         ->assertSee('Passing Grade &amp; Kategori', false);
 });
@@ -24,7 +24,7 @@ test('the passing grade page displays categories from the database', function ()
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/passing-grade')
+        ->get('/admin/passing-grade')
         ->assertOk()
         ->assertSee('Tes Karakteristik Pribadi')
         ->assertSee('166');

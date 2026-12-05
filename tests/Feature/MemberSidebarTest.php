@@ -6,7 +6,7 @@ use App\Models\User;
 
 test('the sidebar hides package badges when the member has no database data', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertDontSee('110 Soal')
         ->assertDontSee('60%')
@@ -26,7 +26,7 @@ test('the sidebar shows the active package and published packet count from the d
     QuestionPacket::factory()->published()->create();
 
     $this->actingAs($user)
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertDontSee('110 Soal')
         ->assertSee('Paket Gold')
@@ -45,7 +45,7 @@ test('the sidebar hides the package once it has expired', function () {
     ]);
 
     $this->actingAs($user)
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertDontSee('30 hari');
 });
@@ -54,7 +54,7 @@ test('the sidebar locks the WhatsApp community for free members', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertSee('Komunitas WhatsApp')
         ->assertSee('Terkunci');
@@ -71,7 +71,7 @@ test('the sidebar unlocks the WhatsApp community for active paid members', funct
     ]);
 
     $this->actingAs($user)
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertSee('Komunitas WhatsApp')
         ->assertDontSee('Terkunci');

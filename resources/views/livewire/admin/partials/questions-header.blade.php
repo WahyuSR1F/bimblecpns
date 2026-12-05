@@ -1,13 +1,5 @@
 <div class="space-y-6">
-    <nav class="flex items-center gap-2 text-xs text-slate-500">
-        <a class="transition-colors hover:text-slate-800" href="{{ route('dashboard') }}">ASNVERSE</a>
-        <span>/</span>
-        <span class="text-slate-500">Manajemen Tryout</span>
-        <span>/</span>
-        <span class="font-semibold text-[#0B5CF5]">Bank Soal &amp; Paket Soal</span>
-    </nav>
-
-    <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900">Bank Soal &amp; Manajemen Paket Tryout</h1>

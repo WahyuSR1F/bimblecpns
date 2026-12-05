@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        @livewireStyles
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,6 +139,9 @@
                                     'bg-surface-subtle text-on-surface-variant' => ! request()->routeIs('question-bank'),
                                 ])>{{ \App\Models\QuestionPacket::count() }}</span>
                             </a>
+                            @php
+                                $adminPackageCount = \App\Models\Package::query()->count();
+                            @endphp
                             <a
                                 href="{{ route('packages') }}"
                                 wire:navigate
@@ -151,10 +155,41 @@
                                     <span class="material-symbols-outlined text-[17px] leading-none">layers</span>
                                     <span>Paket Belajar &amp; Member</span>
                                 </div>
-                                @if (request()->routeIs('packages'))
+                                @if ($adminPackageCount > 0)
+                                    <span @class([
+                                        'rounded px-1.5 py-0.5 text-[9px] font-bold',
+                                        'bg-white/20 text-white' => request()->routeIs('packages'),
+                                        'bg-surface-subtle text-on-surface-variant' => ! request()->routeIs('packages'),
+                                    ])>{{ number_format($adminPackageCount, 0, ',', '.') }}</span>
+                                @elseif (request()->routeIs('packages'))
                                     <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
                                 @endif
                             </a>
+                            <a
+                                href="{{ route('flyers') }}"
+                                wire:navigate
+                                @class([
+                                    'flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                                    'bg-primary text-white shadow-sm' => request()->routeIs('flyers'),
+                                    'text-on-surface-variant hover:bg-surface hover:text-on-surface' => ! request()->routeIs('flyers'),
+                                ])
+                            >
+                                <div class="flex items-center gap-2.5">
+                                    <span class="material-symbols-outlined text-[17px] leading-none">image</span>
+                                    <span>Flayer &amp; Promo</span>
+                                </div>
+                                <span @class([
+                                    'rounded px-1.5 py-0.5 text-[9px] font-bold',
+                                    'bg-white/20 text-white' => request()->routeIs('flyers'),
+                                    'bg-surface-subtle text-on-surface-variant' => ! request()->routeIs('flyers'),
+                                ])>{{ \App\Models\Flyer::query()->count() }}</span>
+                            </a>
+
+                            @php
+                                $adminLiveEventCount = \App\Models\Event::query()
+                                    ->where('status', 'live')
+                                    ->count();
+                            @endphp
                             <a
                                 href="{{ route('events') }}"
                                 wire:navigate
@@ -168,11 +203,20 @@
                                     <span class="material-symbols-outlined text-[17px] leading-none">emoji_events</span>
                                     <span>Event &amp; Challenge</span>
                                 </div>
-                                <span @class([
-                                    'rounded px-1.5 py-0.5 text-[9px] font-bold',
-                                    'bg-white/20 text-white' => request()->routeIs('events'),
-                                    'bg-status-ragu/15 text-status-ragu' => ! request()->routeIs('events'),
-                                ])>1 Live</span>
+                                @if ($adminLiveEventCount > 0)
+                                    <span @class([
+                                        'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-bold',
+                                        'bg-yellow-300/20 text-yellow-100 ring-1 ring-yellow-200/30' => request()->routeIs('events'),
+                                        'bg-yellow-100 text-yellow-800 ring-1 ring-yellow-300' => ! request()->routeIs('events'),
+                                    ])>
+                                        <span @class([
+                                            'h-1.5 w-1.5 rounded-full animate-pulse',
+                                            'bg-yellow-200' => request()->routeIs('events'),
+                                            'bg-yellow-500' => ! request()->routeIs('events'),
+                                        ])></span>
+                                        Live
+                                    </span>
+                                @endif
                             </a>
                         </nav>
                     </div>
@@ -198,7 +242,7 @@
                                     'rounded px-1.5 py-0.5 text-[9px] font-bold',
                                     'bg-white/15 text-white' => request()->routeIs('participants'),
                                     'bg-surface-subtle text-on-surface-variant' => ! request()->routeIs('participants'),
-                                ])>4.820</span>
+                                ])>{{ number_format(\App\Models\Participant::query()->count(), 0, ',', '.') }}</span>
                             </a>
                             <a
                                 href="{{ route('transactions') }}"
@@ -269,44 +313,25 @@
                                     <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
                                 @endif
                             </a>
-                            <a href="#" class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-medium text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface">
+                            <a
+                                href="{{ route('audit-logs') }}"
+                                wire:navigate
+                                @class([
+                                    'flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                                    'bg-primary text-white shadow-sm' => request()->routeIs('audit-logs', 'anti-cheat'),
+                                    'text-on-surface-variant hover:bg-surface hover:text-on-surface' => ! request()->routeIs('audit-logs', 'anti-cheat'),
+                                ])
+                            >
                                 <div class="flex items-center gap-2.5">
                                     <span class="material-symbols-outlined text-[17px] leading-none">security</span>
                                     <span>Log Audit &amp; Anti-Cheat</span>
                                 </div>
+                                @if (request()->routeIs('audit-logs', 'anti-cheat'))
+                                    <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+                                @endif
                             </a>
                         </nav>
                     </div>
-            </div>
-
-            <!-- Profile dropdown (admin sidebar) -->
-            <div class="border-t border-border-subtle bg-surface-subtle/50 p-2.5" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
-                <button type="button" @click="open = !open" class="w-full flex items-center gap-2.5 rounded-lg border border-border-subtle bg-white p-2 shadow-sm hover:bg-surface transition-colors text-left" aria-haspopup="true" :aria-expanded="open">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-[12px] font-bold text-white shadow-sm">
-                        {{ auth()->user()->initials() }}
-                    </span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block text-[12px] font-semibold text-on-surface truncate leading-tight">{{ auth()->user()->name }}</span>
-                        <span class="block text-[10px] text-on-surface-variant truncate">Administrator</span>
-                    </span>
-                    <span class="material-symbols-outlined text-[16px] leading-none text-on-surface-variant transition-transform" :class="open ? 'rotate-180' : ''">expand_more</span>
-                </button>
-                <div x-show="open" x-cloak x-transition.origin.bottom class="mt-2 rounded-lg border border-border-subtle bg-white shadow-lg overflow-hidden">
-                    <div class="px-3 py-2 border-b border-border-subtle">
-                        <p class="text-[12px] font-semibold text-on-surface truncate">{{ auth()->user()->name }}</p>
-                        <p class="text-[10px] text-on-surface-variant truncate">{{ auth()->user()->email }}</p>
-                    </div>
-                    <div class="py-1">
-                        <a href="{{ route('settings.profile') }}" wire:navigate @click="open = false" class="flex items-center gap-2.5 px-3 py-2 text-[12px] font-medium text-on-surface-variant hover:bg-surface hover:text-on-surface transition-colors">
-                            <span class="material-symbols-outlined text-[17px] leading-none">settings</span>
-                            <span>Pengaturan</span>
-                        </a>
-                        <button type="button" @click="open = false; confirmLogout = true" class="w-full flex items-center gap-2.5 px-3 py-2 text-[12px] font-medium text-fail-red hover:bg-fail-red/5 transition-colors">
-                            <span class="material-symbols-outlined text-[17px] leading-none">logout</span>
-                            <span>Keluar</span>
-                        </button>
-                    </div>
-                </div>
             </div>
 
             <!-- Sidebar Bottom / Server Status -->
@@ -332,6 +357,7 @@
                     request()->routeIs('reports') => ['section' => 'Dashboard & Laporan', 'page' => 'Laporan & Analitik'],
                     request()->routeIs('question-bank') => ['section' => 'Manajemen Tryout', 'page' => 'Bank Soal & Pembahasan'],
                     request()->routeIs('packages') => ['section' => 'Manajemen Tryout', 'page' => 'Paket Belajar & Member'],
+                    request()->routeIs('flyers') => ['section' => 'Manajemen Tryout', 'page' => 'Flayer & Promo'],
                     request()->routeIs('events') => ['section' => 'Manajemen Tryout', 'page' => 'Event & Challenge'],
                     request()->routeIs('participants') => ['section' => 'Pengguna & Transaksi', 'page' => 'Data Peserta & Member'],
                     request()->routeIs('transactions') => ['section' => 'Pengguna & Transaksi', 'page' => 'Transaksi & Langganan'],
@@ -373,12 +399,7 @@
                 <div class="flex shrink-0 items-center gap-3">
 
                     <!-- Notification Bell -->
-                    <div class="relative">
-                        <button aria-label="Notifikasi" class="flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle text-on-surface-variant transition-colors hover:bg-surface hover:text-on-surface" type="button">
-                            <span class="material-symbols-outlined text-[20px] leading-none">notifications</span>
-                        </button>
-                        <span class="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-fail-red ring-2 ring-white"></span>
-                    </div>
+                    <livewire:notification-bell />
 
                     <!-- User Profile Dropdown -->
                     <flux:dropdown position="bottom" align="end">
@@ -468,6 +489,7 @@
             </div>
         </template>
 
+        @livewireScripts
         @fluxScripts
     </body>
 </html>

@@ -20,6 +20,10 @@ enum AdminPermission: string
     case RolesManage = 'roles.manage';
     case PassingGradesView = 'passing_grades.view';
     case PassingGradesManage = 'passing_grades.manage';
+    case AuditLogsView = 'audit_logs.view';
+    case AuditLogsManage = 'audit_logs.manage';
+    case FlyersView = 'flyers.view';
+    case FlyersManage = 'flyers.manage';
 
     public function module(): string
     {
@@ -32,6 +36,8 @@ enum AdminPermission: string
             self::TransactionsView, self::TransactionsManage => 'Transaksi & Langganan',
             self::RolesView, self::RolesManage => 'Hak Akses & Peran',
             self::PassingGradesView, self::PassingGradesManage => 'Passing Grade & Kategori',
+            self::AuditLogsView, self::AuditLogsManage => 'Log Audit & Anti-Cheat',
+            self::FlyersView, self::FlyersManage => 'Flayer & Promo',
         };
     }
 
@@ -54,6 +60,10 @@ enum AdminPermission: string
             self::RolesManage => 'Kelola peran & izin',
             self::PassingGradesView => 'Lihat passing grade & kategori',
             self::PassingGradesManage => 'Kelola passing grade & kategori',
+            self::AuditLogsView => 'Lihat log audit & anti-cheat',
+            self::AuditLogsManage => 'Kelola pengaturan anti-cheat',
+            self::FlyersView => 'Lihat flayer & promo',
+            self::FlyersManage => 'Kelola flayer & promo',
         };
     }
 

@@ -7,12 +7,12 @@ use App\Models\Participant;
 use App\Models\User;
 
 test('guests are redirected to the login page from the member dashboard', function () {
-    $this->get('/dashboard-peserta')->assertRedirect('/login');
+    $this->get('/user/dashboard-peserta')->assertRedirect('/login');
 });
 
 test('members see their dashboard with the menu below the navbar', function () {
     $this->actingAs(User::factory()->create(['name' => 'Muhammad Rizky']))
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertSee('Selamat Datang Kembali, Muhammad Rizky')
         ->assertSee('Tren Nilai 6 Tryout Terakhir')
@@ -65,7 +65,7 @@ test('the dashboard summarises the member\'s latest tryout from the database', f
     ]);
 
     $this->actingAs($user)
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertSee('410')
         ->assertSee('67,3%')
@@ -98,7 +98,7 @@ test('the dashboard shows only active events as live challenges', function () {
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/dashboard-peserta')
+        ->get('/user/dashboard-peserta')
         ->assertOk()
         ->assertSee('Tryout Akbar Aktif Nasional')
         ->assertSee('1 / 1.000 Peserta')
@@ -112,7 +112,7 @@ test('the dashboard shows only active events as live challenges', function () {
 
 test('the payment success page links to the member dashboard', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/silver/pembayaran-berhasil')
+        ->get('/user/paket-belajar/silver/pembayaran-berhasil')
         ->assertOk()
         ->assertSee(route('member.dashboard'), false)
         ->assertSee('Lanjut ke Dashboard Peserta');

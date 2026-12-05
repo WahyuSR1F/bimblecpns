@@ -6,7 +6,7 @@ use App\Models\User;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the national leaderboard', function () {
-    $this->get('/leaderboard-nasional')->assertRedirect('/login');
+    $this->get('/user/leaderboard-nasional')->assertRedirect('/login');
 });
 
 test('members see national participants ranked by total SKD score', function () {
@@ -39,7 +39,7 @@ test('members see national participants ranked by total SKD score', function () 
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/leaderboard-nasional')
+        ->get('/user/leaderboard-nasional')
         ->assertOk()
         ->assertSee('Leaderboard Nasional')
         ->assertSee('Peringkat Nasional SKD')
@@ -123,7 +123,7 @@ test('the position card compares the best tryout score with national participant
     ]);
 
     $this->actingAs($member)
-        ->get('/leaderboard-nasional')
+        ->get('/user/leaderboard-nasional')
         ->assertOk()
         ->assertSee('Posisi Kamu')
         ->assertSee('#2')
@@ -134,7 +134,7 @@ test('members without a completed tryout are invited to see their position', fun
     Participant::factory()->create();
 
     $this->actingAs(User::factory()->create())
-        ->get('/leaderboard-nasional')
+        ->get('/user/leaderboard-nasional')
         ->assertOk()
         ->assertSee('Posisi Kamu')
         ->assertSee('Selesaikan tryout')

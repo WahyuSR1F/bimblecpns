@@ -4,14 +4,23 @@ namespace App\Jobs;
 
 use App\Models\Question;
 use App\Models\QuestionPacket;
+use App\Models\User;
+use App\Notifications\ImportQuestionsProgressNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Spatie\Permission\Exceptions\RoleDoesNotExist;
 
 class ImportPacketQuestionsJob implements ShouldQueue
 {
     use Queueable;
+
+    public ?string $progressKey = null;
+
+    /** @var array<int, string> */
+    public array $notificationIds = [];
 
     /**
      * @param  array<string, mixed>  $options
@@ -72,14 +81,26 @@ class ImportPacketQuestionsJob implements ShouldQueue
         $header = array_map(static fn ($value): string => strtolower(trim((string) $value, " \t\n\r\0\x0B\xEF\xBB\xBF")), $header);
         $map = array_flip($header);
 
+        $rows = [];
+        while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
+            if (count(array_filter($row, static fn ($v): bool => trim((string) $v) !== '')) === 0) {
+                continue;
+            }
+
+            $rows[] = $row;
+        }
+
+        fclose($handle);
+
+        $this->progressKey = 'import-questions-'.$this->packetId.'-'.Str::uuid()->toString();
+        $this->notificationIds = $this->notifyAdmins(0, 'running', 0, count($rows), $packet->name);
+
         $nextSort = (int) ($packet->questions()->max('question_question_packet.sort_order') ?? 0);
+        $processed = 0;
+        $total = count($rows);
 
-        DB::transaction(function () use ($handle, $map, $packet, $delimiter, &$nextSort): void {
-            while (($row = fgetcsv($handle, 0, $delimiter)) !== false) {
-                if (count(array_filter($row, static fn ($v): bool => trim((string) $v) !== '')) === 0) {
-                    continue;
-                }
-
+        try {
+            foreach ($rows as $row) {
                 $category = strtoupper(trim((string) ($row[$map['category'] ?? -1] ?? 'TWK')));
                 if (! in_array($category, Question::categories(), true)) {
                     $category = 'TWK';
@@ -127,11 +148,91 @@ class ImportPacketQuestionsJob implements ShouldQueue
                 ]);
 
                 $packet->questions()->attach($question->id, ['sort_order' => $nextSort]);
-            }
-        });
 
-        fclose($handle);
+                $processed++;
+                $percent = $total > 0 ? (int) round($processed / $total * 100) : 100;
+                $this->updateProgress($percent, 'running', $processed, $total, $packet->name);
+            }
+
+            $this->updateProgress(100, 'completed', $total, $total, $packet->name);
+        } catch (\Throwable $exception) {
+            $this->updateProgress(
+                $total > 0 ? (int) round($processed / $total * 100) : 0,
+                'failed',
+                $processed,
+                $total,
+                $packet->name,
+            );
+
+            throw $exception;
+        }
+
         $this->cleanup();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function notifyAdmins(int $progress, string $status, int $processed, int $total, ?string $packetName): array
+    {
+        try {
+            $admins = User::role('admin')->get();
+        } catch (RoleDoesNotExist $exception) {
+            $admins = collect();
+        }
+        $ids = [];
+
+        if ($admins->isEmpty()) {
+            return $ids;
+        }
+
+        $notification = new ImportQuestionsProgressNotification(
+            $this->packetId,
+            $packetName,
+            $progress,
+            $status,
+            $this->progressKey,
+            $processed,
+            $total,
+        );
+
+        foreach ($admins as $admin) {
+            $admin->notify($notification);
+            $created = $admin->notifications()
+                ->where('data->progress_key', $this->progressKey)
+                ->latest()
+                ->first();
+
+            if ($created !== null) {
+                $ids[] = (string) $created->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    private function updateProgress(int $progress, string $status, int $processed, int $total, ?string $packetName): void
+    {
+        if ($this->notificationIds === []) {
+            return;
+        }
+
+        $data = (new ImportQuestionsProgressNotification(
+            $this->packetId,
+            $packetName,
+            $progress,
+            $status,
+            $this->progressKey,
+            $processed,
+            $total,
+        ))->toArray((object) []);
+
+        DB::table('notifications')
+            ->whereIn('id', $this->notificationIds)
+            ->update([
+                'data' => json_encode($data),
+                'updated_at' => now(),
+            ]);
     }
 
     private function generateCode(string $category, QuestionPacket $packet): string

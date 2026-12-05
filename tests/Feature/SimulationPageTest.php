@@ -6,7 +6,7 @@ use App\Models\QuestionPacket;
 use App\Models\User;
 
 test('guests are redirected to the login page from the simulation page', function () {
-    $this->get('/simulasi-ujian')->assertRedirect('/login');
+    $this->get('/user/simulasi-ujian')->assertRedirect('/login');
 });
 
 test('the simulation page lists published question packets from the database', function () {
@@ -29,7 +29,7 @@ test('the simulation page lists published question packets from the database', f
     $packet->questions()->attach($question->id, ['sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/simulasi-ujian')
+        ->get('/user/simulasi-ujian')
         ->assertOk()
         ->assertSee('Paket Simulasi Database Pertama')
         ->assertSee('PKT-DB-001')
@@ -45,7 +45,7 @@ test('draft question packets are shown as unavailable', function () {
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/simulasi-ujian')
+        ->get('/user/simulasi-ujian')
         ->assertOk()
         ->assertSee('Paket Soal Masih Draf')
         ->assertSee('Belum Tersedia')
@@ -58,15 +58,15 @@ test('the simulation page can filter question packets by search and status', fun
 
     $this->actingAs(User::factory()->create());
 
-    $this->get('/simulasi-ujian')
+    $this->get('/user/simulasi-ujian')
         ->assertSee('Paket Pencarian TWK')
         ->assertSee('Paket Pencarian Draf');
 
-    $this->get('/simulasi-ujian?statusFilter=published')
+    $this->get('/user/simulasi-ujian?statusFilter=published')
         ->assertSee('Paket Pencarian TWK')
         ->assertDontSee('Paket Pencarian Draf');
 
-    $this->get('/simulasi-ujian?search=Pencarian+Draf')
+    $this->get('/user/simulasi-ujian?search=Pencarian+Draf')
         ->assertSee('Paket Pencarian Draf')
         ->assertDontSee('Paket Pencarian TWK');
 });

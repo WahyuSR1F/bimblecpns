@@ -6,7 +6,7 @@ use App\Models\User;
 test('guests are redirected to the login page from the event detail page', function () {
     $event = Event::factory()->create(['status' => 'live']);
 
-    $this->get('/event-challenge/'.$event->slug)->assertRedirect('/login');
+    $this->get('/user/event-challenge/'.$event->slug)->assertRedirect('/login');
 });
 
 test('members see the event detail and are automatically registered as participants', function () {
@@ -21,7 +21,7 @@ test('members see the event detail and are automatically registered as participa
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/event-challenge/'.$event->slug)
+        ->get('/user/event-challenge/'.$event->slug)
         ->assertOk()
         ->assertSee('Tryout Akbar Detail')
         ->assertSee('Deskripsi lengkap event untuk peserta.')
@@ -38,7 +38,7 @@ test('an event that is not live yet has no exam room button', function () {
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/event-challenge/'.$event->slug)
+        ->get('/user/event-challenge/'.$event->slug)
         ->assertOk()
         ->assertSee('Anda otomatis terdaftar')
         ->assertSee('Event Belum Berlangsung')

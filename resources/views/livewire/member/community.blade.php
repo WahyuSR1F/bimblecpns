@@ -26,7 +26,7 @@ new #[Layout('components.layouts.member', ['title' => 'Komunitas WhatsApp — AS
         $this->hasCommunityAccess = $packageActive
             && ! in_array($participant->tier, ['trial', 'free'], true);
 
-        $this->planLabel = $packageActive ? $participant->tierLabel() : 'Paket Free';
+        $this->planLabel = $packageActive ? ($participant->package?->name ?? $participant->tierLabel()) : 'Paket Free';
     }
 };
 ?>

@@ -57,3 +57,13 @@ function adminUser(): User
 
     return $user;
 }
+
+function memberUserOrAdmin(): User
+{
+    test()->seed([RoleSeeder::class, PermissionSeeder::class]);
+
+    $user = User::factory()->create();
+    $user->assignRole(UserRole::Member->value);
+
+    return $user;
+}

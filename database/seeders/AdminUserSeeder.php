@@ -18,6 +18,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => 'Admin ASNVERSE',
                 'password' => 'password',
+                'phone' => '081234567890',
             ],
         );
 

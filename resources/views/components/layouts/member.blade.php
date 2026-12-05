@@ -32,7 +32,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="bg-[#F5F8FF] text-slate-800 antialiased flex h-screen overflow-hidden text-sm">
+    <body class="bg-[#F5F8FF] text-slate-800 antialiased flex h-screen overflow-hidden text-sm" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
+        <!-- Mobile overlay -->
+        <div x-cloak x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-sm lg:hidden"></div>
         @php
             $sidebarMember = auth()->user();
 
@@ -45,7 +47,7 @@
                 && ($sidebarParticipant->active_until === null || ! $sidebarParticipant->active_until->isPast());
 
             $sidebarPackageLabel = $sidebarPackageActive
-                ? \Illuminate\Support\Str::of($sidebarParticipant->tierLabel())->replaceFirst('Paket ', '')->toString()
+                ? \Illuminate\Support\Str::of($sidebarParticipant->package?->name ?? $sidebarParticipant->tierLabel())->replaceFirst('Paket ', '')->toString()
                 : null;
 
             $sidebarPackageDays = $sidebarPackageActive && $sidebarParticipant->active_until !== null
@@ -54,9 +56,15 @@
 
             $sidebarPacketCount = \App\Models\QuestionPacket::query()->where('status', 'published')->count();
 
+            $sidebarAttemptCount = $sidebarMember
+                ? \App\Models\ExamAttempt::query()
+                    ->where('user_id', $sidebarMember->id)
+                    ->whereNotNull('completed_at')
+                    ->count()
+                : 0;
+
             $sidebarHasLiveEvent = \App\Models\Event::query()
                 ->where('status', 'live')
-                ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
                 ->exists();
 
             $sidebarLeaderboardLive = \App\Models\Participant::query()->active()->exists();
@@ -76,10 +84,16 @@
                 request()->routeIs('member.settings') => 'Pengaturan Akun',
                 default => null,
             };
+
+            $memberFlyer = \App\Models\Flyer::activeFor('member');
+            $showMemberFlyer = $memberFlyer !== null && ! session('member_flyer_shown', false);
+            if ($showMemberFlyer) {
+                session(['member_flyer_shown' => true]);
+            }
         @endphp
 
         <!-- Left sidebar -->
-        <aside class="w-64 shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between h-full z-30 select-none">
+        <aside class="fixed top-0 left-0 z-40 flex h-screen w-64 flex-col justify-between bg-white border-r border-slate-200/80 select-none transition-transform duration-200 lg:translate-x-0" :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" @click="if ($event.target.closest('a[wire\\:navigate], a[href]')) sidebarOpen = false">
             <div class="flex flex-col flex-1 overflow-y-auto">
                 <!-- Brand -->
                 <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 shrink-0">
@@ -249,11 +263,28 @@
         </aside>
 
         <!-- Main content -->
-        <div class="flex-1 flex flex-col h-full overflow-hidden bg-[#F5F8FF]">
+        <div class="ml-0 flex flex-1 flex-col h-full overflow-hidden bg-[#F5F8FF] lg:ml-64">
+            @if (session('impersonator_id'))
+                <div class="z-[60] flex shrink-0 items-center justify-between gap-3 bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-md">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">visibility</span> Mode Incognito: Anda sedang melihat sebagai {{ auth()->user()?->name }}.</span>
+                    <form method="POST" action="{{ route('impersonate.stop') }}">
+                        @csrf
+                        <button type="submit" class="rounded-md bg-white/20 px-3 py-1 text-[11px] font-bold hover:bg-white/30">Kembali ke Admin</button>
+                    </form>
+                </div>
+            @endif
             <!-- Topbar -->
-            <header class="h-16 px-6 border-b border-slate-200/80 bg-white flex items-center justify-between gap-4 shrink-0 z-20">
-                <div class="flex min-w-0 items-center gap-3">
-                    <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-500">
+            <header class="h-16 px-3 sm:px-6 border-b border-slate-200/80 bg-white flex items-center justify-between gap-2 sm:gap-4 shrink-0 z-20">
+                <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+                    <button type="button" @click="sidebarOpen = true" aria-label="Buka menu" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+
+                    <a href="{{ route('member.dashboard') }}" wire:navigate class="flex items-center gap-2 lg:hidden">
+                        <img src="{{ asset('images/brand/logo-96.png') }}" alt="Logo ASNVERSE" class="h-8 w-8 rounded-lg shadow-sm ring-1 ring-slate-900/10">
+                        <span class="hidden text-sm font-bold tracking-tight text-slate-900 sm:inline">ASNVERSE</span>
+                    </a>
+                    <nav aria-label="Breadcrumb" class="hidden min-w-0 items-center gap-2 text-xs font-medium text-slate-500 sm:flex">
                         <a href="{{ route('member.dashboard') }}" wire:navigate class="flex shrink-0 items-center gap-1.5 font-semibold text-slate-700 transition-colors hover:text-[#0B5CF5]">
                             <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -288,12 +319,12 @@
 
                     <div class="h-5 w-px bg-slate-200"></div>
 
-                    <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0B5CF5] hover:bg-blue-900 text-white text-xs font-semibold shadow-xs transition-colors" type="button">
+                    <button class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-[#0B5CF5] hover:bg-blue-900 text-white text-xs font-semibold shadow-xs transition-colors" type="button">
                         <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polygon fill="currentColor" points="10 8 16 12 10 16 10 8"></polygon>
                         </svg>
-                        <span>Tryout Cepat</span>
+                        <span class="hidden sm:inline">Tryout Cepat</span>
                     </button>
 
                     <div class="h-5 w-px bg-slate-200"></div>
@@ -380,6 +411,29 @@
                 {{ $slot }}
             </main>
         </div>
+
+        @if ($showMemberFlyer && $memberFlyer)
+            <div x-data="{ open: true }" x-show="open" x-cloak class="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 p-4" x-transition.opacity>
+                <div class="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" @click.outside="open = false">
+                    <button type="button" @click="open = false" class="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60" aria-label="Tutup">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                    <img src="{{ $memberFlyer->imageUrl() }}" alt="{{ $memberFlyer->title ?? 'Flyer' }}" class="w-full object-cover">
+                    @if ($memberFlyer->title)
+                        <div class="px-5 pt-4">
+                            <h3 class="text-lg font-bold text-slate-900">{{ $memberFlyer->title }}</h3>
+                        </div>
+                    @endif
+                    @if ($memberFlyer->detail_url)
+                        <div class="p-5 pt-3">
+                            <a href="{{ $memberFlyer->detail_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex w-full items-center justify-center rounded-xl bg-[#0B5CF5] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-900">
+                                {{ $memberFlyer->detailLabel() }}
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        @endif
 
         <x-loading-overlay />
 

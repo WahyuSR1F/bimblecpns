@@ -1,13 +1,4 @@
 <x-layouts.app>
-    <!-- BREADCRUMBS -->
-    <nav class="flex items-center gap-2 text-[12px] text-on-surface-variant">
-        <a href="{{ route('dashboard') }}" wire:navigate class="font-semibold transition-colors hover:text-primary">ASNVERSE</a>
-        <span class="text-border-subtle">/</span>
-        <span>Manajemen Tryout</span>
-        <span class="text-border-subtle">/</span>
-        <span class="font-bold text-primary">Bank Soal &amp; Pembahasan</span>
-    </nav>
-
     <!-- PAGE HEADER -->
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>

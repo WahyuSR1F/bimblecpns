@@ -5,17 +5,17 @@ use Livewire\Volt\Volt;
 
 test('free packages skip checkout and go straight to the dashboard', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/free/checkout')
-        ->assertRedirect('/dashboard-peserta');
+        ->get('/user/paket-belajar/free/checkout')
+        ->assertRedirect('/user/dashboard-peserta');
 });
 
 test('guests are redirected to the login page from the checkout page', function () {
-    $this->get('/paket-belajar/silver/checkout')->assertRedirect('/login');
+    $this->get('/user/paket-belajar/silver/checkout')->assertRedirect('/login');
 });
 
 test('members see the payment confirmation for the selected package', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/silver/checkout')
+        ->get('/user/paket-belajar/silver/checkout')
         ->assertOk()
         ->assertSee('Checkout Pembayaran')
         ->assertSee('Silver Intensif')
@@ -29,7 +29,7 @@ test('members see the payment confirmation for the selected package', function (
 
 test('checkout is not available for unknown packages', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/platinum/checkout')
+        ->get('/user/paket-belajar/platinum/checkout')
         ->assertNotFound();
 });
 

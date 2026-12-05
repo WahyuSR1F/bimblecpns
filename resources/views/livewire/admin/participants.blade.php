@@ -62,7 +62,40 @@ new #[Layout('components.layouts.app')] class extends Component
 
     public function mount(): void
     {
+        $this->syncParticipantsFromUsers();
         $this->resetParticipantForm();
+    }
+
+    private function syncParticipantsFromUsers(): void
+    {
+        $freePackage = \App\Models\Package::query()->where('slug', 'free')->first();
+
+        foreach (\App\Models\User::query()->get() as $user) {
+            if ($user->hasRole('admin')) {
+                continue;
+            }
+
+            if (\App\Models\Participant::query()->where('email', $user->email)->exists()) {
+                continue;
+            }
+
+            \App\Models\Participant::query()->create([
+                'nik' => null,
+                'name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone,
+                'package_id' => $freePackage?->id,
+                'tier' => 'trial',
+                'active_until' => now()->addDays(7)->toDateString(),
+                'target_agency' => $user->target_agency,
+                'target_position' => null,
+                'twk_score' => 0,
+                'tiu_score' => 0,
+                'tkp_score' => 0,
+                'tryout_count' => 0,
+                'status' => 'active',
+            ]);
+        }
     }
 
     public function updatedSearch(): void
@@ -549,7 +582,7 @@ new #[Layout('components.layouts.app')] class extends Component
                                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-light text-[13px] font-bold text-primary">{{ $participant->initials() }}</div>
                                     <div class="min-w-0">
                                         <p class="truncate text-[14px] font-semibold text-on-surface">{{ $participant->name }}</p>
-                                        <p class="truncate text-[12px] text-on-surface-variant tabular-nums">NIK: {{ $participant->maskedNik() }} · {{ $participant->email }}</p>
+                                        <p class="truncate text-[12px] text-on-surface-variant tabular-nums">{{ $participant->phone ?: '-' }} · {{ $participant->email }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -558,6 +591,9 @@ new #[Layout('components.layouts.app')] class extends Component
                                     <span class="inline-flex items-center gap-1.5 font-semibold text-on-surface">
                                         <span class="material-symbols-outlined text-[16px] text-status-ragu">workspace_premium</span>
                                         {{ $participant->package?->name ?? $participant->tierLabel() }}
+                                    </span>
+                                    <span class="text-[12px] text-on-surface-variant">
+                                        {{ $participant->package ? $participant->package->categoryLabel().' · '.$participant->tierLabel() : $participant->tierLabel() }}
                                     </span>
                                     <span class="text-[12px] text-on-surface-variant tabular-nums">{{ $participant->active_until ? 'Aktif s.d '.$participant->active_until->translatedFormat('d M Y') : 'Masa aktif belum diatur' }}</span>
                                 </div>
@@ -594,6 +630,15 @@ new #[Layout('components.layouts.app')] class extends Component
                                     <button wire:click="openEditModal({{ $participant->id }})" class="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-surface-subtle hover:text-primary" title="Edit Peserta" type="button">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
+                                    @php $impersonateUser = \App\Models\User::query()->where('email', $participant->email)->first(); @endphp
+                                    @if ($impersonateUser !== null && auth()->user()?->can('roles.manage'))
+                                        <form method="POST" action="{{ route('impersonate.start', $impersonateUser) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-amber-100 hover:text-amber-700" title="Mode Incognito (lihat sebagai user)" type="button">
+                                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            </button>
+                                        </form>
+                                    @endif
                                     <button wire:click="confirmDelete({{ $participant->id }})" class="rounded-lg p-1.5 text-on-surface-variant transition-colors hover:bg-fail-red/10 hover:text-fail-red" title="Hapus Peserta" type="button">
                                         <span class="material-symbols-outlined text-[18px]">delete</span>
                                     </button>

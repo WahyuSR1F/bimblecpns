@@ -331,7 +331,7 @@ new #[Layout('components.layouts.member', ['title' => 'Dashboard Peserta — ASN
         <div>
             <div class="flex items-center justify-between mb-2">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Formasi Impian Pelamar</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0B5CF5] text-white">{{ $participant?->tierLabel() ?? ucfirst($plan['key']) }}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0B5CF5] text-white">{{ $participant?->package?->name ?? $participant?->tierLabel() ?? ucfirst($plan['key']) }}</span>
             </div>
             <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-lg bg-white border border-slate-200/80 flex items-center justify-center shrink-0 shadow-2xs">

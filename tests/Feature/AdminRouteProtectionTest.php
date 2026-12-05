@@ -13,9 +13,9 @@ test('members cannot access admin pages', function () {
     $member = User::factory()->create();
     $member->assignRole(UserRole::Member->value);
 
-    $this->actingAs($member)->get('/dashboard')->assertForbidden();
-    $this->actingAs($member)->get('/question-bank')->assertForbidden();
-    $this->actingAs($member)->get('/access-control')->assertForbidden();
+    $this->actingAs($member)->get('/admin/dashboard')->assertForbidden();
+    $this->actingAs($member)->get('/admin/question-bank')->assertForbidden();
+    $this->actingAs($member)->get('/admin/access-control')->assertForbidden();
 });
 
 test('administrators without the matching permission are forbidden', function () {
@@ -27,6 +27,6 @@ test('administrators without the matching permission are forbidden', function ()
     $admin = User::factory()->create();
     $admin->assignRole(UserRole::Admin->value);
 
-    $this->actingAs($admin)->get('/dashboard')->assertForbidden();
-    $this->actingAs($admin)->get('/participants')->assertOk();
+    $this->actingAs($admin)->get('/admin/dashboard')->assertForbidden();
+    $this->actingAs($admin)->get('/admin/participants')->assertOk();
 });

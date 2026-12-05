@@ -431,7 +431,7 @@ new #[Layout('components.layouts.app')] class extends Component
 
         ImportPacketQuestionsJob::dispatch($this->selectedPacketId, $path, 'local');
 
-        session()->flash('success', 'Import soal sedang diproses. Refresh halaman beberapa saat lagi untuk melihat hasilnya.');
+        session()->flash('success', 'Import soal sedang diproses. Progress dapat dilihat pada notifikasi admin.');
         $this->closeImportModal();
         unset($this->packets);
     }

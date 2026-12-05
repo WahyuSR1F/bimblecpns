@@ -4,12 +4,12 @@ use App\Models\Transaction;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the transactions page', function () {
-    $this->get('/transactions')->assertRedirect('/login');
+    $this->get('/admin/transactions')->assertRedirect('/login');
 });
 
 test('administrators can visit the transactions page', function () {
     $this->actingAs(adminUser())
-        ->get('/transactions')
+        ->get('/admin/transactions')
         ->assertOk()
         ->assertSee('Riwayat Transaksi &amp; Manajemen Langganan', false);
 });
@@ -23,7 +23,7 @@ test('the transactions page displays transactions from the database', function (
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/transactions')
+        ->get('/admin/transactions')
         ->assertOk()
         ->assertSee('Peserta Transaksi Uji')
         ->assertSee('TRX-20260101-ABC123')

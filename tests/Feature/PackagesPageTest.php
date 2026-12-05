@@ -4,12 +4,12 @@ use App\Models\Package;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the packages page', function () {
-    $this->get('/packages')->assertRedirect('/login');
+    $this->get('/admin/packages')->assertRedirect('/login');
 });
 
 test('administrators can visit the packages page', function () {
     $this->actingAs(adminUser())
-        ->get('/packages')
+        ->get('/admin/packages')
         ->assertOk()
         ->assertSee('Manajemen Paket Bimbingan Belajar');
 });
@@ -23,7 +23,7 @@ test('the packages page displays packages from the database', function () {
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/packages')
+        ->get('/admin/packages')
         ->assertOk()
         ->assertSee('Paket Uji Database')
         ->assertSee('PKT-DB-001')

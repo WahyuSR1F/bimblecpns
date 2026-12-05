@@ -3,12 +3,12 @@
 use App\Models\User;
 
 test('guests are redirected to the login page from the payment success page', function () {
-    $this->get('/paket-belajar/silver/pembayaran-berhasil')->assertRedirect('/login');
+    $this->get('/user/paket-belajar/silver/pembayaran-berhasil')->assertRedirect('/login');
 });
 
 test('members see the activation receipt for the purchased package', function () {
     $this->actingAs(User::factory()->create(['name' => 'Muhammad Rizky', 'phone' => '081234567890']))
-        ->get('/paket-belajar/silver/pembayaran-berhasil')
+        ->get('/user/paket-belajar/silver/pembayaran-berhasil')
         ->assertOk()
         ->assertSee('Pembayaran Berhasil Diverifikasi!')
         ->assertSee('Silver Intensif')
@@ -25,13 +25,13 @@ test('members see the activation receipt for the purchased package', function ()
 
 test('payment success is not available for unknown packages', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/platinum/pembayaran-berhasil')
+        ->get('/user/paket-belajar/platinum/pembayaran-berhasil')
         ->assertNotFound();
 });
 
 test('the checkout button links to the payment success page', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/paket-belajar/bronze/checkout')
+        ->get('/user/paket-belajar/bronze/checkout')
         ->assertOk()
-        ->assertSee('/paket-belajar/bronze/pembayaran-berhasil', false);
+        ->assertSee('/user/paket-belajar/bronze/pembayaran-berhasil', false);
 });

@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the question bank page', function () {
-    $this->get('/question-bank')->assertRedirect('/login');
+    $this->get('/admin/question-bank')->assertRedirect('/login');
 });
 
 test('administrators can visit the question bank page', function () {
     $this->actingAs(adminUser())
-        ->get('/question-bank')
+        ->get('/admin/question-bank')
         ->assertOk()
         ->assertSee('Tambah Paket Soal');
 });
@@ -27,7 +27,7 @@ test('administrators can visit the question bank page and see action buttons', f
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/question-bank')
+        ->get('/admin/question-bank')
         ->assertOk()
         ->assertSee('Tambah Paket Soal')
         ->assertSee('Edit')

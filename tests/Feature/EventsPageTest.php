@@ -4,12 +4,12 @@ use App\Models\Event;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the events page', function () {
-    $this->get('/events')->assertRedirect('/login');
+    $this->get('/admin/events')->assertRedirect('/login');
 });
 
 test('administrators can visit the events page', function () {
     $this->actingAs(adminUser())
-        ->get('/events')
+        ->get('/admin/events')
         ->assertOk()
         ->assertSee('Manajemen Event &amp; Challenge Akbar', false);
 });
@@ -23,7 +23,7 @@ test('the events page displays events from the database', function () {
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/events')
+        ->get('/admin/events')
         ->assertOk()
         ->assertSee('Event Uji Database')
         ->assertSee('Vol. 99');

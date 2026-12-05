@@ -14,6 +14,7 @@
         'componentId' => $this->getId(),
         'simulationUrl' => route('member.simulation'),
         'resultsUrl' => route('member.results'),
+        'antiCheat' => $antiCheat ?? [],
     ]) !!};
 </script>
 
@@ -620,6 +621,8 @@
             questions: [],
             answers: {},
             flagged: {},
+            antiCheat: {},
+            violationCount: 0,
             current: 1,
             fontSize: 'md',
             gridFilter: 'all',
@@ -644,8 +647,10 @@
                 this.componentId = config.componentId || '';
                 this.simulationUrl = config.simulationUrl || '/simulasi-ujian';
                 this.resultsUrl = config.resultsUrl || '/hasil-analisis';
+                this.antiCheat = config.antiCheat || {};
 
                 this.$nextTick(() => this.attemptFullscreen());
+                this.setupAntiCheat();
             },
 
             get total() {
@@ -732,6 +737,46 @@
                 return this.questions
                     .filter((question) => question.subtest.toLowerCase() === this.gridFilter)
                     .map((question) => question.number);
+            },
+
+            setupAntiCheat() {
+                if (! this.antiCheat || ! this.antiCheat.enabled) {
+                    return;
+                }
+
+                const wire = this.$wire;
+                const maxSwitches = Number(this.antiCheat.max_tab_switches || 3);
+
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'hidden') {
+                        this.violationCount += 1;
+
+                        if (wire && typeof wire.recordViolation === 'function') {
+                            wire.recordViolation('tab_switch', 'Peserta meninggalkan tab ujian');
+                        }
+
+                        if (this.antiCheat.auto_submit_on_violation && this.violationCount >= maxSwitches && ! this.finished) {
+                            this.autoSubmitted = true;
+                            this.finished = true;
+
+                            if (wire && typeof wire.submitExam === 'function') {
+                                wire.submitExam(this.answers, this.remainingSeconds);
+                            }
+                        }
+                    }
+                });
+
+                if (this.antiCheat.block_copy_paste) {
+                    ['copy', 'paste', 'cut', 'contextmenu'].forEach((eventName) => {
+                        document.addEventListener(eventName, (event) => {
+                            event.preventDefault();
+
+                            if (wire && typeof wire.recordViolation === 'function') {
+                                wire.recordViolation('copy_paste_block', 'Peserta mencoba ' + eventName);
+                            }
+                        });
+                    });
+                }
             },
 
             selectAnswer(letter) {

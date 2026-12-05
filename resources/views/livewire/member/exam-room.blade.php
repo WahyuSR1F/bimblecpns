@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\AntiCheatSetting;
+use App\Models\CheatLog;
 use App\Models\ExamAttempt;
 use App\Models\Question;
 use App\Models\QuestionPacket;
@@ -98,6 +100,37 @@ new #[Layout('components.layouts.exam', ['title' => 'Ruang Ujian CAT — ASNVERS
      *
      * @param  array<int, string|null>  $answers
      */
+    /**
+     * @return array{enabled: bool, max_tab_switches: int, auto_submit_on_violation: bool, block_copy_paste: bool, log_ip_address: bool}
+     */
+    public function antiCheatSettings(): array
+    {
+        return AntiCheatSetting::allWithDefaults([
+            'enabled' => true,
+            'max_tab_switches' => 3,
+            'auto_submit_on_violation' => true,
+            'block_copy_paste' => true,
+            'log_ip_address' => true,
+        ]);
+    }
+
+    public function recordViolation(string $type, ?string $details = null): void
+    {
+        $settings = $this->antiCheatSettings();
+
+        if (! ($settings['enabled'] ?? true) || ! ($settings['log_ip_address'] ?? true)) {
+            return;
+        }
+
+        CheatLog::query()->create([
+            'user_id' => auth()->id(),
+            'exam_attempt_id' => null,
+            'violation_type' => $type,
+            'details' => $details,
+            'ip_address' => request()->ip(),
+        ]);
+    }
+
     public function submitExam(array $answers = [], ?int $remainingSeconds = null): void
     {
         $this->recordAttempt($answers, $remainingSeconds);
@@ -389,5 +422,6 @@ new #[Layout('components.layouts.exam', ['title' => 'Ruang Ujian CAT — ASNVERS
         'durationSeconds' => $durationSeconds,
         'ranges' => $this->subtestRanges($questions),
         'packageCode' => $this->packet?->code,
+        'antiCheat' => $this->antiCheatSettings(),
     ])
 @endif

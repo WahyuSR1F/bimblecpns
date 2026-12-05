@@ -7,7 +7,7 @@ test('free members see the WhatsApp community as locked', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->get('/komunitas-whatsapp')
+        ->get('/user/komunitas-whatsapp')
         ->assertOk()
         ->assertSee('Komunitas WhatsApp Terkunci')
         ->assertSee('Lihat Paket Belajar')
@@ -25,7 +25,7 @@ test('trial members see the WhatsApp community as locked', function () {
     ]);
 
     $this->actingAs($user)
-        ->get('/komunitas-whatsapp')
+        ->get('/user/komunitas-whatsapp')
         ->assertOk()
         ->assertSee('Komunitas WhatsApp Terkunci')
         ->assertDontSee('Gabung Grup WhatsApp VIP Gold');
@@ -42,7 +42,7 @@ test('active paid members can access the WhatsApp community', function () {
     ]);
 
     $this->actingAs($user)
-        ->get('/komunitas-whatsapp')
+        ->get('/user/komunitas-whatsapp')
         ->assertOk()
         ->assertSee('Gabung Grup WhatsApp VIP Gold')
         ->assertDontSee('Komunitas WhatsApp Terkunci');

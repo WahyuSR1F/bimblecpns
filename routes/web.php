@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\AdminPermission;
-use App\Http\Controllers\AccessControlController;
+use App\Http\Controllers\ImpersonateController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -10,7 +10,11 @@ Volt::route('/', 'landing-page')->name('home');
 // Standalone catalog page, usable by guests and members alike.
 Volt::route('paket-belajar', 'member.packages')->name('member.packages');
 
-Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'verified', 'role:admin'])->group(function () {
+    Route::post('impersonate/{user}', [ImpersonateController::class, 'start'])
+        ->middleware('permission:'.AdminPermission::RolesManage->value)
+        ->whereNumber('user')
+        ->name('impersonate.start');
     Volt::route('dashboard', 'admin.dashboard')
         ->middleware('permission:'.AdminPermission::DashboardView->value)
         ->name('dashboard');
@@ -31,13 +35,21 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
         ->middleware('permission:'.AdminPermission::TransactionsView->value)
         ->name('payment-settings');
 
-    Route::get('access-control', AccessControlController::class)
+    Volt::route('access-control', 'admin.access-control')
         ->middleware('permission:'.AdminPermission::RolesView->value)
         ->name('access-control');
 
     Volt::route('passing-grade', 'admin.passing-grade')
         ->middleware('permission:'.AdminPermission::PassingGradesView->value)
         ->name('passing-grade');
+
+    Volt::route('audit-logs', 'admin.audit-logs')
+        ->middleware('permission:'.AdminPermission::AuditLogsView->value)
+        ->name('audit-logs');
+
+    Volt::route('anti-cheat', 'admin.audit-logs')
+        ->middleware('permission:'.AdminPermission::AuditLogsView->value)
+        ->name('anti-cheat');
 
     Volt::route('question-bank', 'admin.question-bank')
         ->middleware('permission:'.AdminPermission::QuestionsView->value)
@@ -50,9 +62,15 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Volt::route('packages', 'admin.packages')
         ->middleware('permission:'.AdminPermission::PackagesView->value)
         ->name('packages');
+
+    Volt::route('flyers', 'admin.flyers')
+        ->middleware('permission:'.AdminPermission::FlyersView->value)
+        ->name('flyers');
 });
 
-Route::middleware(['auth'])->group(function () {
+Route::prefix('user')->middleware(['auth'])->group(function () {
+    Route::post('impersonate/stop', [ImpersonateController::class, 'stop'])
+        ->name('impersonate.stop');
     Volt::route('dashboard-peserta', 'member.dashboard')->name('member.dashboard');
     Volt::route('simulasi-ujian', 'member.simulation')->name('member.simulation');
     Volt::route('ruang-ujian', 'member.exam-room')->name('member.exam-room');
@@ -73,7 +91,7 @@ Route::middleware(['auth'])->group(function () {
     Volt::route('pembahasan-soal', 'member.discussions')->name('member.discussions');
     Volt::route('pembahasan-butir-soal', 'member.discussions')->name('member.question-discussions');
 
-    Route::redirect('settings', 'settings/profile');
+    Route::redirect('settings', '/user/settings/profile');
 
     Volt::route('settings/profile', 'settings.profile')->name('settings.profile');
     Volt::route('settings/password', 'settings.password')->name('settings.password');

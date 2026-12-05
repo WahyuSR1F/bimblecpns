@@ -4,7 +4,7 @@ use App\Models\Event;
 use App\Models\User;
 
 test('guests are redirected to the login page from the member events page', function () {
-    $this->get('/event-challenge')->assertRedirect('/login');
+    $this->get('/user/event-challenge')->assertRedirect('/login');
 });
 
 test('members see every active event and challenge', function () {
@@ -35,7 +35,7 @@ test('members see every active event and challenge', function () {
     $this->actingAs(User::factory()->create());
     User::factory()->create();
 
-    $this->get('/event-challenge')
+    $this->get('/user/event-challenge')
         ->assertOk()
         ->assertSee('Event &amp; Challenge Aktif', false)
         ->assertSee('Tryout Akbar Aktif Pertama')
@@ -53,7 +53,7 @@ test('the events page shows an empty state when no event is active', function ()
     Event::factory()->create(['status' => 'upcoming']);
 
     $this->actingAs(User::factory()->create())
-        ->get('/event-challenge')
+        ->get('/user/event-challenge')
         ->assertOk()
         ->assertSee('Belum ada event atau challenge aktif')
         ->assertSee('Latihan lewat Simulasi');

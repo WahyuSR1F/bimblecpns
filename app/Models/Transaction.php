@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\PaymentConfirmedNotification;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -166,6 +167,80 @@ class Transaction extends Model
     public function maskedEmail(): string
     {
         return Str::mask($this->customer_email, '*', 2);
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (Transaction $transaction): void {
+            if ($transaction->status === 'paid') {
+                $transaction->syncParticipant();
+            }
+        });
+
+        static::updated(function (Transaction $transaction): void {
+            if ($transaction->wasChanged('status') && $transaction->status === 'paid') {
+                $user = User::where('email', $transaction->customer_email)->first();
+
+                if ($user !== null) {
+                    $user->notify(new PaymentConfirmedNotification(
+                        $transaction->reference,
+                        $transaction->packageLabel(),
+                        $transaction->formattedTotal(),
+                    ));
+                }
+
+                $transaction->syncParticipant();
+            }
+        });
+    }
+
+    /**
+     * Sinkronkan transaksi yang sudah dibayar ke data peserta (paket yang dibeli).
+     */
+    public function syncParticipant(): void
+    {
+        if (blank($this->customer_email)) {
+            return;
+        }
+
+        $package = $this->package;
+
+        // Jangan timpa data peserta bila transaksi tidak membawa info paket.
+        if ($this->package_id === null && $package === null) {
+            $participant = Participant::query()->where('email', $this->customer_email)->first();
+
+            if ($participant !== null) {
+                $participant->update(array_filter([
+                    'name' => $this->customer_name ?: $participant->name,
+                    'phone' => $this->customer_phone ?: $participant->phone,
+                ], fn ($value) => $value !== null && $value !== ''));
+
+                return;
+            }
+        }
+
+        $tier = match ($package?->slug) {
+            'gold' => 'gold',
+            'silver' => 'silver',
+            'bronze' => 'bronze',
+            default => 'trial',
+        };
+
+        $activeUntil = $package !== null && $package->validity_days
+            ? now()->addDays((int) $package->validity_days)->toDateString()
+            : null;
+
+        Participant::query()->updateOrCreate(
+            ['email' => $this->customer_email],
+            [
+                'name' => $this->customer_name,
+                'phone' => $this->customer_phone,
+                'package_id' => $this->package_id,
+                'tier' => $tier,
+                'active_until' => $activeUntil,
+                'status' => 'active',
+            ],
+        );
     }
 
     public function formattedTotal(): string

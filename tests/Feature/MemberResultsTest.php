@@ -7,12 +7,12 @@ use App\Models\User;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the results page', function () {
-    $this->get('/hasil-analisis')->assertRedirect('/login');
+    $this->get('/user/hasil-analisis')->assertRedirect('/login');
 });
 
 test('members without a completed tryout see the empty state', function () {
     $this->actingAs(User::factory()->create())
-        ->get('/hasil-analisis')
+        ->get('/user/hasil-analisis')
         ->assertOk()
         ->assertSee('Belum ada tryout yang dikerjakan')
         ->assertSee('Pilih Paket Tryout')
@@ -37,7 +37,7 @@ test('the results page shows the analysis of completed tryouts', function () {
     ]);
 
     $this->actingAs($user)
-        ->get('/hasil-analisis')
+        ->get('/user/hasil-analisis')
         ->assertOk()
         ->assertSee('Paket Tryout Bank Soal')
         ->assertSee('Daftar Riwayat Simulasi yang Sudah Dikerjakan')

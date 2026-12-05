@@ -1,20 +1,20 @@
 <?php
 
+use App\Models\Event;
 use App\Models\ExamAttempt;
 use App\Models\ExamCategory;
-use App\Models\Event;
 use App\Models\Transaction;
 use App\Models\User;
 
 test('guests are redirected to the login page', function () {
-    $response = $this->get('/dashboard');
+    $response = $this->get('/admin/dashboard');
     $response->assertRedirect('/login');
 });
 
 test('administrators can visit the dashboard', function () {
     $this->actingAs(adminUser());
 
-    $response = $this->get('/dashboard');
+    $response = $this->get('/admin/dashboard');
     $response->assertStatus(200);
 });
 
@@ -56,7 +56,7 @@ test('the dashboard aggregates its figures from the database', function () {
         'highest_score' => 468,
     ]);
 
-    $this->get('/dashboard')
+    $this->get('/admin/dashboard')
         ->assertOk()
         ->assertSee('Peserta Uji Coba')
         ->assertSee('Kemenkeu RI')

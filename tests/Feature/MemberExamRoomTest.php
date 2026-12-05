@@ -5,12 +5,12 @@ use App\Models\QuestionPacket;
 use App\Models\User;
 
 test('guests are redirected to the login page from the exam room', function () {
-    $this->get('/ruang-ujian')->assertRedirect('/login');
+    $this->get('/user/ruang-ujian')->assertRedirect('/login');
 });
 
 test('members see the full screen exam room with navigation and timer', function () {
     $this->actingAs(User::factory()->create(['name' => 'Muhammad Rizky']))
-        ->get('/ruang-ujian?paket=0&judul=Simulasi+Ujian+SKD+CPNS+2025')
+        ->get('/user/ruang-ujian?paket=0&judul=Simulasi+Ujian+SKD+CPNS+2025')
         ->assertOk()
         ->assertSee('Ruang Ujian CAT')
         ->assertSee('Navigasi Nomor Soal')
@@ -28,7 +28,7 @@ test('an empty bank soal packet shows an empty state instead of demo questions',
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/ruang-ujian?paket='.$packet->id.'&judul='.urlencode($packet->name))
+        ->get('/user/ruang-ujian?paket='.$packet->id.'&judul='.urlencode($packet->name))
         ->assertOk()
         ->assertSee('Paket soal belum memiliki soal')
         ->assertSee('PKT-SKD-KOSONG')
@@ -52,7 +52,7 @@ test('the exam room takes its questions from the selected bank soal packet', fun
     $packet->questions()->attach($question->id, ['sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/ruang-ujian?paket='.$packet->id.'&judul='.urlencode($packet->name))
+        ->get('/user/ruang-ujian?paket='.$packet->id.'&judul='.urlencode($packet->name))
         ->assertOk()
         ->assertSee('Stimulus asli dari bank soal tentang integritas ASN.')
         ->assertSee('Integritas ASN')

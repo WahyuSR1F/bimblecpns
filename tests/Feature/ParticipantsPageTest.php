@@ -4,12 +4,12 @@ use App\Models\Participant;
 use Livewire\Volt\Volt;
 
 test('guests are redirected to the login page from the participants page', function () {
-    $this->get('/participants')->assertRedirect('/login');
+    $this->get('/admin/participants')->assertRedirect('/login');
 });
 
 test('administrators can visit the participants page', function () {
     $this->actingAs(adminUser())
-        ->get('/participants')
+        ->get('/admin/participants')
         ->assertOk()
         ->assertSee('Manajemen Peserta &amp; Langganan', false);
 });
@@ -22,7 +22,7 @@ test('the participants page displays participants from the database', function (
     ]);
 
     $this->actingAs(adminUser())
-        ->get('/participants')
+        ->get('/admin/participants')
         ->assertOk()
         ->assertSee('Peserta Uji Database')
         ->assertSee('uji.peserta@example.com');

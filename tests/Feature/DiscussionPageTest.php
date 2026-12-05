@@ -7,7 +7,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('guests are redirected to the login page from the discussion page', function () {
-    $this->get('/pembahasan-soal')->assertRedirect('/login');
+    $this->get('/user/pembahasan-soal')->assertRedirect('/login');
 });
 
 test('the discussion page lists published question packets from the database', function () {
@@ -29,7 +29,7 @@ test('the discussion page lists published question packets from the database', f
     $packet->questions()->attach($question->id, ['sort_order' => 1]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/pembahasan-soal')
+        ->get('/user/pembahasan-soal')
         ->assertOk()
         ->assertSee('Paket Pembahasan Database')
         ->assertSee('PKT-BAHAS-001')
@@ -46,7 +46,7 @@ test('draft question packets are not shown on the discussion page', function () 
     ]);
 
     $this->actingAs(User::factory()->create())
-        ->get('/pembahasan-soal')
+        ->get('/user/pembahasan-soal')
         ->assertOk()
         ->assertDontSee('Paket Bahas Masih Draf')
         ->assertSee('Belum ada paket soal yang bisa dibahas');
@@ -58,11 +58,11 @@ test('the discussion page filters question packets by search', function () {
 
     $this->actingAs(User::factory()->create());
 
-    $this->get('/pembahasan-soal')
+    $this->get('/user/pembahasan-soal')
         ->assertSee('Paket Pancasila')
         ->assertSee('Paket Numerik');
 
-    $this->get('/pembahasan-soal?search=Numerik')
+    $this->get('/user/pembahasan-soal?search=Numerik')
         ->assertSee('Paket Numerik')
         ->assertDontSee('Paket Pancasila');
 });

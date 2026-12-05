@@ -166,7 +166,7 @@
                             Peringkat {{ $rank }}
                         </span>
                         <span class="rounded-full border px-2 py-0.5 text-[10px] font-semibold {{ $tierTones[$participant->tier] ?? 'border-slate-200 bg-slate-100 text-slate-700' }}">
-                            {{ $participant->tierLabel() }}
+                            {{ $participant->package?->name ?? $participant->tierLabel() }}
                         </span>
                     </div>
 
@@ -236,7 +236,7 @@
                                         </span>
                                         <div class="min-w-0">
                                             <p class="truncate font-semibold text-slate-900">{{ $participant->name }}</p>
-                                            <p class="text-[10px] text-slate-400">{{ $participant->tierLabel() }}</p>
+                                            <p class="text-[10px] text-slate-400">{{ $participant->package?->name ?? $participant->tierLabel() }}</p>
                                         </div>
                                     </div>
                                 </td>
