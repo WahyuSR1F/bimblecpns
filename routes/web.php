@@ -2,6 +2,7 @@
 
 use App\Enums\AdminPermission;
 use App\Http\Controllers\ImpersonateController;
+use App\Http\Controllers\QuestionImageController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
@@ -75,6 +76,9 @@ Route::prefix('admin')->middleware(['auth', 'verified', 'role:admin'])->group(fu
 Route::prefix('user')->middleware(['auth'])->group(function () {
     Route::post('impersonate/stop', [ImpersonateController::class, 'stop'])
         ->name('impersonate.stop');
+
+    Route::get('questions/{question}/image', [QuestionImageController::class, 'show'])
+        ->name('member.questions.image');
     Volt::route('dashboard-peserta', 'member.dashboard')->name('member.dashboard');
     Volt::route('simulasi-ujian', 'member.simulation')->name('member.simulation');
     Volt::route('ruang-ujian', 'member.exam-room')->name('member.exam-room');

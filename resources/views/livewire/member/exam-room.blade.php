@@ -89,6 +89,7 @@ new #[Layout('components.layouts.exam', ['title' => 'Ruang Ujian CAT — ASNVERS
                 'topic' => $question->subtopic ?: $question->category,
                 'stimulus' => $question->text,
                 'question' => '',
+                'image' => $question->image ? route('member.questions.image', $question) : null,
                 'options' => is_array($options) ? $options : [],
             ];
         })->all();
@@ -166,8 +167,37 @@ new #[Layout('components.layouts.exam', ['title' => 'Ruang Ujian CAT — ASNVERS
                 continue;
             }
 
-            $weight = max(1, min(5, (int) ($question->weight ?: 5)));
             $answer = strtoupper(trim((string) ($answers[$index + 1] ?? '')));
+            $optionScores = is_array($question->option_scores) ? $question->option_scores : null;
+            $hasOptionScores = is_array($optionScores)
+                && collect(['A', 'B', 'C', 'D', 'E'])->contains(fn (string $letter): bool => isset($optionScores[$letter]) && $optionScores[$letter] !== '');
+
+            if ($category === 'TKP' && $hasOptionScores) {
+                $normalizedScores = [];
+                foreach (['A', 'B', 'C', 'D', 'E'] as $letter) {
+                    $normalizedScores[$letter] = max(0, (int) ($optionScores[$letter] ?? 0));
+                }
+                $maxScore = max(1, (int) max($normalizedScores));
+                $subtests[$category]['total']++;
+                $subtests[$category]['max'] += $maxScore;
+
+                if ($answer === '' || ! array_key_exists($answer, $normalizedScores)) {
+                    continue;
+                }
+
+                $answered++;
+                $earned = $normalizedScores[$answer];
+                $subtests[$category]['score'] += $earned;
+
+                if ($earned === $maxScore) {
+                    $subtests[$category]['correct']++;
+                    $correct++;
+                }
+
+                continue;
+            }
+
+            $weight = max(1, min(5, (int) ($question->weight ?: 5)));
 
             $subtests[$category]['total']++;
             $subtests[$category]['max'] += $weight;

@@ -34,7 +34,7 @@ class TransactionFactory extends Factory
             'total_amount' => $amount - $discount,
             'currency' => 'IDR',
             'status' => $status,
-            'payment_provider' => 'midtrans',
+            'payment_provider' => 'mayar',
             'payment_method' => fake()->randomElement(array_keys(Transaction::paymentMethods())),
             'payment_channel' => null,
             'va_number' => null,

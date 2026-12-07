@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('currency', 3)->default('IDR');
 
             $table->string('status', 20)->default('pending');
-            $table->string('payment_provider', 30)->default('midtrans');
+            $table->string('payment_provider', 30)->default('mayar');
             $table->string('payment_method', 30)->nullable();
             $table->string('payment_channel', 50)->nullable();
             $table->string('va_number', 50)->nullable();

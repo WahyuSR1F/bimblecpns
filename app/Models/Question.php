@@ -20,6 +20,7 @@ class Question extends Model
         'question_packet_id',
         'sort_order',
         'text',
+        'image',
         'category',
         'subtopic',
         'difficulty',
@@ -29,6 +30,7 @@ class Question extends Model
         'status',
         'allowed_plans',
         'options',
+        'option_scores',
     ];
 
     /**
@@ -47,6 +49,7 @@ class Question extends Model
             'status' => 'string',
             'allowed_plans' => 'array',
             'options' => 'array',
+            'option_scores' => 'array',
         ];
     }
 
@@ -85,6 +88,21 @@ class Question extends Model
     public function optionsForGate(): array
     {
         return $this->options ?? [];
+    }
+
+    public function imageUrl(): ?string
+    {
+        $image = (string) ($this->image ?? '');
+
+        if ($image === '') {
+            return null;
+        }
+
+        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
+            return $image;
+        }
+
+        return asset($image);
     }
 
     public function packet(): BelongsTo

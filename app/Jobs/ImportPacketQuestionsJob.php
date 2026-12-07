@@ -56,9 +56,19 @@ class ImportPacketQuestionsJob implements ShouldQueue
             return;
         }
 
-        $firstLine = fgets($handle);
+        // Lewati baris kosong/komentar (diawali #) agar template bisa memuat panduan.
+        $headerLine = null;
+        while (($line = fgets($handle)) !== false) {
+            $trimmedLine = ltrim($line);
+            if (trim($trimmedLine) === '' || str_starts_with($trimmedLine, '#')) {
+                continue;
+            }
 
-        if ($firstLine === false) {
+            $headerLine = $trimmedLine;
+            break;
+        }
+
+        if ($headerLine === null) {
             fclose($handle);
             $this->cleanup();
 
@@ -66,10 +76,9 @@ class ImportPacketQuestionsJob implements ShouldQueue
         }
 
         // Excel di beberapa region menyimpan CSV dengan pemisah titik koma.
-        $delimiter = substr_count($firstLine, ';') > substr_count($firstLine, ',') ? ';' : ',';
-        rewind($handle);
+        $delimiter = substr_count($headerLine, ';') > substr_count($headerLine, ',') ? ';' : ',';
 
-        $header = fgetcsv($handle, 0, $delimiter);
+        $header = str_getcsv(rtrim($headerLine, "\r\n"), $delimiter);
 
         if ($header === false) {
             fclose($handle);
@@ -87,6 +96,10 @@ class ImportPacketQuestionsJob implements ShouldQueue
                 continue;
             }
 
+            if (isset($row[0]) && str_starts_with(ltrim((string) $row[0]), '#')) {
+                continue;
+            }
+
             $rows[] = $row;
         }
 
@@ -101,7 +114,7 @@ class ImportPacketQuestionsJob implements ShouldQueue
 
         try {
             foreach ($rows as $row) {
-                $category = strtoupper(trim((string) ($row[$map['category'] ?? -1] ?? 'TWK')));
+                $category = strtoupper(trim((string) ($row[$map['category'] ?? $map['kategori'] ?? -1] ?? 'TWK')));
                 if (! in_array($category, Question::categories(), true)) {
                     $category = 'TWK';
                 }
@@ -118,12 +131,49 @@ class ImportPacketQuestionsJob implements ShouldQueue
                     $options[$letter] = $idx !== null ? trim((string) ($row[$idx] ?? '')) : '';
                 }
 
-                $answerKey = strtoupper(trim((string) ($row[$map['answer_key'] ?? $map['answer'] ?? $map['kunci'] ?? $map['jawaban'] ?? -1] ?? 'A')));
+                $answerKey = strtoupper(trim((string) ($row[$map['answer_key'] ?? $map['answer'] ?? $map['kunci'] ?? $map['jawaban'] ?? $map['kunci_jawaban'] ?? -1] ?? 'A')));
                 if (! array_key_exists($answerKey, $options)) {
                     $answerKey = 'A';
                 }
 
                 $explanation = trim((string) ($row[$map['explanation'] ?? $map['pembahasan'] ?? -1] ?? ''));
+
+                $image = trim((string) ($row[$map['image'] ?? $map['image_url'] ?? $map['gambar'] ?? $map['url_gambar'] ?? -1] ?? ''));
+
+                $optionScores = [];
+                $hasOptionScore = false;
+                foreach (['A', 'B', 'C', 'D', 'E'] as $letter) {
+                    $key = strtolower($letter);
+                    $idx = $map['score_'.$key]
+                        ?? $map['skor_'.$key]
+                        ?? $map['poin_'.$key]
+                        ?? $map['bobot_'.$key]
+                        ?? $map['score'.$letter]
+                        ?? null;
+
+                    if ($idx !== null) {
+                        $raw = trim((string) ($row[$idx] ?? ''));
+                        if ($raw !== '') {
+                            $optionScores[$letter] = max(0, (int) $raw);
+                            $hasOptionScore = true;
+                        } else {
+                            $optionScores[$letter] = 0;
+                        }
+                    } else {
+                        $optionScores[$letter] = 0;
+                    }
+                }
+
+                if (! $hasOptionScore && $category === 'TKP') {
+                    foreach (['A', 'B', 'C', 'D', 'E'] as $letter) {
+                        $optionScores[$letter] = $letter === $answerKey ? 5 : 0;
+                    }
+                }
+
+                if (! $hasOptionScore && $category !== 'TKP') {
+                    $optionScores = null;
+                }
+
                 $subtopic = trim((string) ($row[$map['subtopic'] ?? $map['topik'] ?? -1] ?? ''));
                 $difficulty = strtolower(trim((string) ($row[$map['difficulty'] ?? $map['kesulitan'] ?? -1] ?? 'sedang')));
                 if (! in_array($difficulty, Question::difficulties(), true)) {
@@ -144,9 +194,11 @@ class ImportPacketQuestionsJob implements ShouldQueue
                     'weight' => 5,
                     'answer_key' => $answerKey,
                     'explanation' => $explanation !== '' ? $explanation : null,
+                    'image' => $image !== '' ? $image : null,
                     'status' => 'active',
                     'allowed_plans' => Question::planSlugs(),
                     'options' => $options,
+                    'option_scores' => $optionScores,
                 ]);
 
                 $processed++;

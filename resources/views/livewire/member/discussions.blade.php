@@ -14,7 +14,17 @@ new #[Layout('components.layouts.member', ['title' => 'Pembahasan Soal — ASNVE
     #[Url(except: 'latest')]
     public string $sort = 'latest';
 
+    #[Url(as: 'paket', except: null)]
+    public ?int $paket = null;
+
     public ?int $reviewPacketId = null;
+
+    public function mount(): void
+    {
+        if ($this->paket !== null) {
+            $this->openReview($this->paket);
+        }
+    }
 
     /**
      * Paket soal yang sudah terbit dan dapat dibahas butir soalnya.
@@ -112,6 +122,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pembahasan Soal — ASNVE
                 'category_name' => $categories->get($question->category)?->name ?? $question->category,
                 'subtopic' => $question->subtopic,
                 'text' => $question->text,
+                'image' => $question->image ? route('member.questions.image', $question) : null,
                 'options' => $question->options ?? [],
                 'answer_key' => $question->answer_key,
                 'explanation' => $question->explanation,

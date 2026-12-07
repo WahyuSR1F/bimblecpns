@@ -114,8 +114,6 @@ new #[Layout('components.layouts.landing', ['title' => 'Masuk — ASNVERSE'])] c
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-secondary-fixed"></span>
                 </span>
                 <span class="font-label-sm text-label-sm">Tryout Akbar Vol. 6 Sedang Dibuka</span>
-                <span class="text-xs opacity-60">|</span>
-                <span class="font-label-sm text-label-sm font-semibold">Total Hadiah Rp10 Juta</span>
             </div>
         </div>
 
@@ -356,17 +354,7 @@ new #[Layout('components.layouts.landing', ['title' => 'Masuk — ASNVERSE'])] c
                 </div>
             </form>
 
-            <div class="mt-8 p-3.5 rounded-lg bg-surface-container-low text-on-surface flex items-start gap-3">
-                <span class="material-symbols-outlined text-[20px] text-primary shrink-0 mt-0.5">cloud_sync</span>
-                <p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                    Akun Anda terhubung langsung dengan sistem sinkronisasi nilai CAT BKN dan riwayat pengerjaan modul TWK, TIU, serta TKP.
-                </p>
-            </div>
 
-            <div class="mt-6 flex items-center justify-center gap-2 text-xs text-outline">
-                <span class="material-symbols-outlined text-[15px]">lock_clock</span>
-                <span>Enkripsi 256-Bit SSL &bull; Sertifikasi Keamanan Data Peserta</span>
-            </div>
         </div>
 
         <footer class="w-full flex flex-wrap justify-between items-center gap-2 text-xs text-on-surface-variant pt-6 border-t border-surface-variant">
@@ -377,9 +365,7 @@ new #[Layout('components.layouts.landing', ['title' => 'Masuk — ASNVERSE'])] c
                 <span>&bull;</span>
                 <a class="hover:text-primary transition-colors" href="#">Pusat Bantuan</a>
             </div>
-            <div class="text-xs text-outline">
-                Server CAT: <span class="font-mono text-primary font-medium">BKN-JKT-04 [Aktif]</span>
-            </div>
+
         </footer>
     </div>
 </div>

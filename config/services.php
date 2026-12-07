@@ -34,6 +34,17 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    'mayar' => [
+        'api_key' => env('MAYAR_API_KEY'),
+        'key' => env('MAYAR_API_KEY'),
+        'token' => env('MAYAR_API_TOKEN', env('MAYAR_API_KEY')),
+        'secret_key' => env('MAYAR_SECRET_KEY', env('MAYAR_API_KEY')),
+        'is_production' => (bool) env('MAYAR_IS_PRODUCTION', false),
+        'base_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v1'),
+        'redirect_url' => env('MAYAR_REDIRECT_URL'),
+        'snap_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v1'),
+    ],
+
     'midtrans' => [
         'merchant_id' => env('MIDTRANS_MERCHANT_ID'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

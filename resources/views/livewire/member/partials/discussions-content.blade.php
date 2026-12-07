@@ -252,6 +252,11 @@
                             </div>
 
                             <p class="text-sm text-slate-800 leading-relaxed">{{ $question['text'] }}</p>
+                            @if (! empty($question['image']))
+                                <div class="mt-2">
+                                    <img src="{{ $question['image'] }}" alt="Gambar soal" class="max-h-64 rounded-lg border border-slate-200 object-contain" oncontextmenu="return false;" draggable="false" style="user-select:none; pointer-events:none;">
+                                </div>
+                            @endif
 
                             <div class="space-y-1.5">
                                 @foreach ($question['options'] as $key => $option)

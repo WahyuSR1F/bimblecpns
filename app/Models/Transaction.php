@@ -86,7 +86,7 @@ class Transaction extends Model
     public static function paymentMethods(): array
     {
         return [
-            'qris' => 'QRIS Midtrans',
+            'qris' => 'QRIS Mayar',
             'va_bca' => 'BCA Virtual Account',
             'va_mandiri' => 'Mandiri Virtual Account',
             'va_bri' => 'BRI Virtual Account',
@@ -101,7 +101,7 @@ class Transaction extends Model
     public static function providers(): array
     {
         return [
-            'midtrans' => 'Midtrans',
+            'mayar' => 'Mayar',
             'manual' => 'Manual Transfer',
         ];
     }

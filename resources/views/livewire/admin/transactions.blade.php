@@ -242,12 +242,12 @@ new #[Layout('components.layouts.app')] class extends Component
     #[Computed]
     public function gateway(): array
     {
-        $configured = filled(config('services.midtrans.client_key')) && filled(config('services.midtrans.server_key'));
+        $configured = filled(config('services.mayar.api_key'));
 
         return [
             'configured' => $configured,
-            'mode' => config('services.midtrans.is_production') ? 'Production' : 'Sandbox',
-            'webhook_ready' => filled(config('services.midtrans.server_key')),
+            'mode' => config('services.mayar.is_production') ? 'Production' : 'Sandbox',
+            'webhook_ready' => filled(config('services.mayar.api_key')),
         ];
     }
 
@@ -302,7 +302,7 @@ new #[Layout('components.layouts.app')] class extends Component
                     'border-status-ragu/30 bg-status-ragu/10 text-status-ragu' => ! $this->gateway['configured'],
                 ])>
                     <span @class(['h-1.5 w-1.5 rounded-full', 'bg-pass-green' => $this->gateway['configured'], 'bg-status-ragu' => ! $this->gateway['configured']])></span>
-                    {{ $this->gateway['configured'] ? 'Midtrans Terhubung' : 'Midtrans Belum Dikonfigurasi' }}
+                    {{ $this->gateway['configured'] ? 'Mayar Terhubung' : 'Mayar Belum Dikonfigurasi' }}
                 </span>
             </div>
             <p class="mt-1 text-[12px] text-on-surface-variant">Monitoring transaksi real-time, status pembayaran, serta pencatatan hak akses modul tryout CAT secara konsisten.</p>
@@ -591,7 +591,7 @@ new #[Layout('components.layouts.app')] class extends Component
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3">
                     <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-[20px] text-primary">lan</span>
-                        <h3 class="text-[15px] font-bold text-on-surface">Status Integrasi Midtrans</h3>
+                        <h3 class="text-[15px] font-bold text-on-surface">Status Integrasi Mayar</h3>
                     </div>
                     <span @class([
                         'rounded-full border px-2 py-0.5 text-[10px] font-bold',
@@ -612,8 +612,8 @@ new #[Layout('components.layouts.app')] class extends Component
                     </div>
                     <div class="flex items-center justify-between gap-3 rounded-lg border border-border-subtle bg-surface-subtle/60 p-3">
                         <div class="min-w-0">
-                            <div class="font-bold text-on-surface">Server Key</div>
-                            <div class="text-[11px] text-on-surface-variant">{{ $this->gateway['webhook_ready'] ? 'Sudah terpasang di environment' : 'Isi MIDTRANS_SERVER_KEY di .env' }}</div>
+                            <div class="font-bold text-on-surface">API Key</div>
+                            <div class="text-[11px] text-on-surface-variant">{{ $this->gateway['webhook_ready'] ? 'Sudah terpasang di environment' : 'Isi MAYAR_API_KEY di .env' }}</div>
                         </div>
                         <span class="font-mono text-[11px] font-semibold {{ $this->gateway['webhook_ready'] ? 'text-pass-green' : 'text-status-ragu' }}">{{ $this->gateway['webhook_ready'] ? 'READY' : 'PENDING' }}</span>
                     </div>

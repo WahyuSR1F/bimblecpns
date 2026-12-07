@@ -46,6 +46,26 @@
                     @error('questionForm.text') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
+                <div class="space-y-2">
+                    <label class="mb-1 block text-xs font-semibold text-slate-700">Gambar Soal (opsional)</label>
+                    @if ($questionImageFile)
+                        <img src="{{ $questionImageFile->temporaryUrl() }}" alt="Preview gambar" class="max-h-40 rounded-lg border border-slate-200 object-contain">
+                    @elseif ($editingQuestionId && \App\Models\Question::find($editingQuestionId)?->image)
+                        <img src="{{ route('member.questions.image', $editingQuestionId) }}" alt="Gambar soal" class="max-h-40 rounded-lg border border-slate-200 object-contain" oncontextmenu="return false;" draggable="false">
+                    @endif
+                    <input type="file" wire:model="questionImageFile" accept="image/*" class="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0B5CF5] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-[#0747C6]">
+                    @error('questionImageFile') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    <input type="url" wire:model.blur="questionImageUrl" placeholder="Atau tempel URL gambar (https://...)" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-[#0B5CF5] focus:outline-none focus:ring-2 focus:ring-blue-700/20">
+                    @error('questionImageUrl') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                    @if ($editingQuestionId && \App\Models\Question::find($editingQuestionId)?->image)
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600">
+                            <input type="checkbox" wire:model="removeQuestionImage" class="rounded border-slate-300 text-[#0B5CF5] focus:ring-[#0B5CF5]">
+                            Hapus gambar saat simpan
+                        </label>
+                    @endif
+                    <p class="text-[11px] text-slate-500">Gambar hanya ditampilkan sebagai visual; tautan aslinya tidak ditampilkan ke peserta.</p>
+                </div>
+
                 <div class="space-y-3">
                     <p class="text-xs font-semibold text-slate-700">Pilihan Jawaban</p>
                     @foreach(['a' => 'A', 'b' => 'B', 'c' => 'C', 'd' => 'D', 'e' => 'E'] as $field => $letter)

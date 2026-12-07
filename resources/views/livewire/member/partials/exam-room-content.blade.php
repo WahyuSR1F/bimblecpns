@@ -272,6 +272,11 @@
                             :class="fontSize === 'sm' ? 'text-[13.5px]' : (fontSize === 'lg' ? 'text-[17px]' : 'text-[15px]')"
                         >
                             <p class="font-normal tracking-normal leading-[1.65]" x-text="currentQuestion.stimulus"></p>
+                            <template x-if="currentQuestion.image">
+                                <div class="mt-3">
+                                    <img :src="currentQuestion.image" alt="Gambar soal" class="max-h-72 rounded-lg border border-slate-200 object-contain mx-auto" oncontextmenu="return false;" draggable="false" style="user-select:none; pointer-events:none;">
+                                </div>
+                            </template>
                             <p class="font-semibold mt-3.5 pt-3" x-text="currentQuestion.question"></p>
                         </div>
                     </div>
@@ -664,6 +669,7 @@
                     topic: '-',
                     stimulus: '',
                     question: '',
+                    image: null,
                     options: {},
                 };
             },

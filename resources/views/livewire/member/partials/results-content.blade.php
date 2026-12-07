@@ -168,20 +168,33 @@
                             @endforeach
                         </div>
                     </div>
-                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[#0B5CF5] shadow-2xs shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xs font-bold text-[#0B5CF5]">{{ $latest->title }}</span>
-                                    <span class="{{ $latest->isPassed() ? 'bg-emerald-100 text-[#0B5CF5]' : 'bg-amber-100 text-amber-800' }} px-2 py-0.5 rounded text-[10px] font-bold">{{ $latest->isPassed() ? 'Lolos Passing Grade' : 'Belum Lolos' }}</span>
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[#0B5CF5] shadow-2xs shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-xs font-bold text-[#0B5CF5]">{{ $latest->title }}</span>
+                                        <span class="{{ $latest->isPassed() ? 'bg-emerald-100 text-[#0B5CF5]' : 'bg-amber-100 text-amber-800' }} px-2 py-0.5 rounded text-[10px] font-bold">{{ $latest->isPassed() ? 'Lolos Passing Grade' : 'Belum Lolos' }}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        {{ $latest->correct_answers }} benar dari {{ $latest->total_questions }} butir • {{ $latest->answered_questions }} terjawab • {{ $latest->durationMinutes() }} menit
+                                    </p>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-0.5">
-                                    {{ $latest->correct_answers }} benar dari {{ $latest->total_questions }} butir • {{ $latest->answered_questions }} terjawab • {{ $latest->durationMinutes() }} menit
-                                </p>
                             </div>
+                            <div class="text-left sm:text-right shrink-0"><span class="text-[10px] uppercase font-bold text-slate-400 block">Skor Tryout Terakhir</span><span class="text-sm font-bold text-[#0B5CF5]">{{ $latest->totalScore() }} / {{ $latest->maxScore() }}</span></div>
                         </div>
-                        <div class="text-left sm:text-right shrink-0"><span class="text-[10px] uppercase font-bold text-slate-400 block">Skor Tryout Terakhir</span><span class="text-sm font-bold text-[#0B5CF5]">{{ $latest->totalScore() }} / {{ $latest->maxScore() }}</span></div>
+                        @if ($latest->question_packet_id)
+                            <a
+                                href="{{ route('member.discussions', ['paket' => $latest->question_packet_id]) }}"
+                                wire:navigate
+                                title="Lihat pembahasan soal tryout terakhir"
+                                class="flex w-full items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0B5CF5] text-white text-sm font-bold hover:bg-[#0747C6] shadow-sm transition-colors animate-pulse"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                                Lihat Pembahasan Soal
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -223,6 +236,17 @@
                                 <span class="text-slate-600">TIU: <strong class="text-[#0B5CF5]">{{ $attempt->tiu_score }}</strong></span>
                                 <span class="text-slate-600">TKP: <strong class="text-[#0B5CF5]">{{ $attempt->tkp_score }}</strong></span>
                             </div>
+                            @if ($attempt->question_packet_id)
+                                <a
+                                    href="{{ route('member.discussions', ['paket' => $attempt->question_packet_id]) }}"
+                                    wire:navigate
+                                    title="Lihat pembahasan soal tryout ini"
+                                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0B5CF5] text-white text-xs font-bold hover:bg-[#0747C6] transition-colors shrink-0"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+                                    Lihat Pembahasan
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach

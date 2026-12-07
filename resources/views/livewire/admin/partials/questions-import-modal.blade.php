@@ -57,6 +57,12 @@
                                     <td class="px-3 py-2 font-mono text-slate-500">answer, kunci, jawaban</td>
                                 </tr>
                                 <tr>
+                                    <td class="whitespace-nowrap px-3 py-2 font-mono font-semibold text-slate-800">score_a, score_b, score_c, score_d, score_e</td>
+                                    <td class="whitespace-nowrap px-3 py-2"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">Opsional</span></td>
+                                    <td class="px-3 py-2">Bobot poin opsi A–E (1–5), terutama untuk soal TKP. Kosongkan untuk TWK/TIU.</td>
+                                    <td class="px-3 py-2 font-mono text-slate-500">skor_a, poin_a, bobot_a</td>
+                                </tr>
+                                <tr>
                                     <td class="whitespace-nowrap px-3 py-2 font-mono font-semibold text-slate-800">explanation</td>
                                     <td class="whitespace-nowrap px-3 py-2"><span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">Opsional</span></td>
                                     <td class="px-3 py-2">Pembahasan jawaban benar</td>
@@ -81,16 +87,16 @@
                     <div class="space-y-1 text-[11px] leading-relaxed text-slate-500">
                         <p>• Baris pertama wajib berisi nama kolom (header); urutan kolom bebas.</p>
                         <p>• Kode soal dibuat otomatis, dan urutan baris dipakai sebagai urutan soal di paket.</p>
-                        <p>• Simpan file sebagai <span class="font-semibold text-slate-700">CSV UTF-8</span> (di Excel: <em>Save As → CSV UTF-8</em>), maksimal 5 MB.</p>
+                        <p>• Template yang diunduh memakai pemisah <span class="font-semibold text-slate-700">titik koma (;)</span> dan UTF-8 BOM agar langsung rapi dibuka di Excel. Simpan sebagai <span class="font-semibold text-slate-700">CSV UTF-8</span> (di Excel: <em>Save As → CSV UTF-8</em>), maksimal 5 MB.</p>
                         <p>• Baris dengan teks pertanyaan kosong akan dilewati.</p>
                     </div>
 
                     <details class="rounded-md border border-slate-200 bg-white px-3 py-2">
                         <summary class="cursor-pointer text-[11px] font-semibold text-slate-700">Lihat contoh baris CSV</summary>
-                        <pre class="mt-2 overflow-x-auto rounded-md bg-slate-900 p-3 font-mono text-[10px] leading-relaxed text-slate-100">category,text,a,b,c,d,e,answer_key,explanation
-TWK,"Pancasila tercantum pada Pembukaan UUD 1945 alinea ke...","Pertama","Kedua","Ketiga","Keempat","Kelima",D,"Tercantum pada alinea keempat."
-TIU,"Jika 3x + 6 = 21, nilai x adalah...","3","5","7","9","11",B,"3x = 15, x = 5."
-TKP,"Rekan kerja kesulitan menyelesaikan laporan hari ini. Sikap Anda...","Membiarkan","Menunggu perintah","Menawarkan bantuan","Melaporkan ke atasan","Mengerjakan sendiri",C,"Pilihan C menunjukkan kerja sama."</pre>
+                        <pre class="mt-2 overflow-x-auto rounded-md bg-slate-900 p-3 font-mono text-[10px] leading-relaxed text-slate-100">category;text;a;b;c;d;e;score_a;score_b;score_c;score_d;score_e;answer_key;explanation;image
+TWK;"Pancasila tercantum pada Pembukaan UUD 1945 alinea ke...";"Pertama";"Kedua";"Ketiga";"Keempat";"Kelima";"";"";"";"";"";D;"Tercantum pada alinea keempat.";""
+TIU;"Jika 3x + 6 = 21, nilai x adalah...";"3";"5";"7";"9";"11";"";"";"";"";"";B;"3x = 15, sehingga x = 5.";""
+TKP;"Rekan kerja kesulitan menyelesaikan laporan hari ini. Sikap Anda...";"Membiarkan";"Menunggu perintah";"Menawarkan bantuan";"Melaporkan ke atasan";"Mengerjakan sendiri";1;2;5;3;4;C;"Nilai 5 untuk jawaban paling sesuai, turun sampai 1.";""</pre>
                     </details>
                 </div>
 

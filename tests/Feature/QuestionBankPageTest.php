@@ -268,3 +268,28 @@ test('import job accepts excel csv files with BOM and semicolon delimiter', func
         ->and($question->answer_key)->toBe('C')
         ->and($question->options['C'])->toBe('C');
 });
+
+test('import job reads TKP option scores from csv template columns', function () {
+    Storage::fake('local');
+
+    $packet = QuestionPacket::factory()->create(['code' => 'PKT-JOB-003']);
+    $path = 'imports/questions/tkp-scores.csv';
+    Storage::disk('local')->put($path, implode("\n", [
+        'category,text,a,b,c,d,e,score_a,score_b,score_c,score_d,score_e,answer_key,explanation',
+        'TKP,"Sikap Anda...","A","B","C","D","E",1,2,5,3,4,C,"Pilihan C terbaik."',
+    ]));
+
+    (new ImportPacketQuestionsJob($packet->id, $path, 'local'))->handle();
+
+    $question = $packet->refresh()->load('questions')->questions->first();
+
+    expect($question)->not->toBeNull()
+        ->and($question->category)->toBe('TKP')
+        ->and($question->option_scores)->toBe([
+            'A' => 1,
+            'B' => 2,
+            'C' => 5,
+            'D' => 3,
+            'E' => 4,
+        ]);
+});

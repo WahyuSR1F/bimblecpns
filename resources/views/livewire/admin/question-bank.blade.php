@@ -54,6 +54,12 @@ new #[Layout('components.layouts.app')] class extends Component
 
     public $importFile = null;
 
+    public $questionImageFile = null;
+
+    public string $questionImageUrl = '';
+
+    public bool $removeQuestionImage = false;
+
     public string $deleteType = 'packet';
 
     public ?Question $deleteQuestionTarget = null;
@@ -158,9 +164,12 @@ new #[Layout('components.layouts.app')] class extends Component
             'option_a' => '',
             'option_b' => '',
             'option_c' => '',
-            'option_d' => '',
-            'option_e' => '',
-        ];
+                    'option_d' => '',
+        'option_e' => '',
+    ];
+        $this->questionImageFile = null;
+        $this->questionImageUrl = '';
+        $this->removeQuestionImage = false;
     }
 
     public function openCreatePacketModal(): void
@@ -236,6 +245,9 @@ new #[Layout('components.layouts.app')] class extends Component
     {
         $this->editingQuestionId = null;
         $this->resetQuestionForm();
+        $this->questionImageFile = null;
+        $this->questionImageUrl = '';
+        $this->removeQuestionImage = false;
         $this->resetValidation();
         $this->showQuestionModal = true;
     }
@@ -257,6 +269,10 @@ new #[Layout('components.layouts.app')] class extends Component
             'option_d' => (string) ($options['D'] ?? $options[3] ?? ''),
             'option_e' => (string) ($options['E'] ?? $options[4] ?? ''),
         ];
+        $this->questionImageFile = null;
+        $this->removeQuestionImage = false;
+        $image = (string) ($question->image ?? '');
+        $this->questionImageUrl = str_starts_with($image, 'http://') || str_starts_with($image, 'https://') ? $image : '';
         $this->resetValidation();
         $this->showQuestionModal = true;
     }
@@ -265,6 +281,9 @@ new #[Layout('components.layouts.app')] class extends Component
     {
         $this->showQuestionModal = false;
         $this->editingQuestionId = null;
+        $this->questionImageFile = null;
+        $this->questionImageUrl = '';
+        $this->removeQuestionImage = false;
         $this->resetValidation();
     }
 
@@ -280,6 +299,8 @@ new #[Layout('components.layouts.app')] class extends Component
             'questionForm.option_c' => ['required', 'string'],
             'questionForm.option_d' => ['required', 'string'],
             'questionForm.option_e' => ['required', 'string'],
+            'questionImageFile' => ['nullable', 'image', 'max:4096'],
+            'questionImageUrl' => ['nullable', 'string', 'max:2048'],
         ]);
 
         $options = [
@@ -305,7 +326,28 @@ new #[Layout('components.layouts.app')] class extends Component
             }
         }
 
+        $imageUrl = trim($this->questionImageUrl);
+        $image = $question->image;
+
+        if ($this->removeQuestionImage) {
+            if ($image !== null && ! str_starts_with((string) $image, 'http://') && ! str_starts_with((string) $image, 'https://')) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete(str_replace('storage/', '', (string) $image));
+            }
+            $image = null;
+        }
+
+        if ($this->questionImageFile !== null) {
+            if ($image !== null && ! str_starts_with((string) $image, 'http://') && ! str_starts_with((string) $image, 'https://')) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete(str_replace('storage/', '', (string) $image));
+            }
+            $storedPath = $this->questionImageFile->store('questions', 'public');
+            $image = 'storage/'.$storedPath;
+        } elseif ($imageUrl !== '') {
+            $image = $imageUrl;
+        }
+
         $question->text = $validated['questionForm']['text'];
+        $question->image = $image;
         $question->category = $validated['questionForm']['category'];
         $question->answer_key = $validated['questionForm']['answer_key'];
         $question->explanation = $validated['questionForm']['explanation'] ?: null;
@@ -441,7 +483,17 @@ new #[Layout('components.layouts.app')] class extends Component
         $handle = fopen('php://temp', 'r+');
         fwrite($handle, "\xEF\xBB\xBF");
 
-        fputcsv($handle, ['category', 'text', 'a', 'b', 'c', 'd', 'e', 'answer_key', 'explanation']);
+        $delimiter = ';';
+
+        // Panduan singkat (baris komentar diabaikan saat import).
+        fwrite($handle, "# PANDUAN TEMPLATE IMPORT SOAL\r\n");
+        fwrite($handle, "# - Kolom wajib: category, text, a, b, c, d, e, answer_key.\r\n");
+        fwrite($handle, "# - score_a..score_e: skor per opsi (0-5), khusus TKP. TWK/TIU boleh kosong.\r\n");
+        fwrite($handle, "# - image: URL gambar atau path storage (opsional).\r\n");
+        fwrite($handle, "# - Baris di bawah ini adalah CONTOH; hapus atau ganti sesuai kebutuhan.\r\n");
+        fwrite($handle, "#\r\n");
+
+        fputcsv($handle, ['category', 'text', 'a', 'b', 'c', 'd', 'e', 'score_a', 'score_b', 'score_c', 'score_d', 'score_e', 'answer_key', 'explanation', 'image'], $delimiter);
         fputcsv($handle, [
             'TWK',
             'Pancasila sebagai dasar negara tercantum dalam Pembukaan UUD 1945 pada alinea ke...',
@@ -450,9 +502,15 @@ new #[Layout('components.layouts.app')] class extends Component
             'Ketiga',
             'Keempat',
             'Kelima',
+            '',
+            '',
+            '',
+            '',
+            '',
             'D',
             'Pancasila tercantum pada alinea keempat Pembukaan UUD 1945 bersama tujuan negara.',
-        ]);
+            '',
+        ], $delimiter);
         fputcsv($handle, [
             'TIU',
             'Jika 3x + 6 = 21, maka nilai x adalah...',
@@ -461,9 +519,15 @@ new #[Layout('components.layouts.app')] class extends Component
             '7',
             '9',
             '11',
+            '',
+            '',
+            '',
+            '',
+            '',
             'B',
             '3x = 21 - 6 = 15, sehingga x = 5.',
-        ]);
+            '',
+        ], $delimiter);
         fputcsv($handle, [
             'TKP',
             'Rekan kerja Anda mengalami kesulitan menyelesaikan laporan yang harus dikumpulkan hari ini. Sikap Anda...',
@@ -472,9 +536,15 @@ new #[Layout('components.layouts.app')] class extends Component
             'Menawarkan bantuan menyelesaikan bagian yang bisa dikerjakan bersama',
             'Melaporkan keterlambatan rekan kepada atasan',
             'Mengerjakan laporan tersebut seorang diri tanpa memberi tahu rekan',
+            '1',
+            '2',
+            '5',
+            '3',
+            '4',
             'C',
             'TKP menilai karakteristik pribadi; pilihan C menunjukkan kerja sama dan inisiatif yang paling sesuai.',
-        ]);
+            '',
+        ], $delimiter);
 
         rewind($handle);
         $csv = (string) stream_get_contents($handle);
