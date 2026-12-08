@@ -2,9 +2,13 @@
 
 use App\Enums\AdminPermission;
 use App\Http\Controllers\ImpersonateController;
+use App\Http\Controllers\MayarWebhookController;
 use App\Http\Controllers\QuestionImageController;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
+
+Route::post('webhooks/mayar', MayarWebhookController::class)->name('webhooks.mayar');
+Route::post('webhooks/mayar/{token}', MayarWebhookController::class)->name('webhooks.mayar.token');
 
 Volt::route('/', 'landing-page')->name('home');
 

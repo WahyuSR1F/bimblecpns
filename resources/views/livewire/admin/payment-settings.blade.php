@@ -9,7 +9,7 @@ new #[Layout('components.layouts.app')] class extends Component
 {
     public string $apiKey = '';
 
-    public string $baseUrl = 'https://api.mayar.id/hl/v1';
+    public string $baseUrl = 'https://api.mayar.id/hl/v2';
 
     public bool $isProduction = false;
 
@@ -18,7 +18,7 @@ new #[Layout('components.layouts.app')] class extends Component
     public function mount(): void
     {
         $this->apiKey = (string) config('services.mayar.api_key', '');
-        $this->baseUrl = (string) config('services.mayar.base_url', 'https://api.mayar.id/hl/v1');
+        $this->baseUrl = (string) config('services.mayar.base_url', 'https://api.mayar.id/hl/v2');
         $this->isProduction = (bool) config('services.mayar.is_production', false);
     }
 
@@ -49,31 +49,39 @@ new #[Layout('components.layouts.app')] class extends Component
             'baseUrl.url' => 'Base URL tidak valid.',
         ]);
 
-        $this->writeEnv([
-            'MAYAR_API_KEY' => $this->apiKey,
-            'MAYAR_API_TOKEN' => $this->apiKey,
-            'MAYAR_SECRET_KEY' => $this->apiKey,
-            'MAYAR_IS_PRODUCTION' => $this->isProduction ? 'true' : 'false',
-            'MAYAR_BASE_URL' => $this->baseUrl,
-        ]);
-
-        config([
-            'services.mayar.api_key' => $this->apiKey,
-            'services.mayar.key' => $this->apiKey,
-            'services.mayar.token' => $this->apiKey,
-            'services.mayar.secret_key' => $this->apiKey,
-            'services.mayar.is_production' => $this->isProduction,
-            'services.mayar.base_url' => $this->baseUrl,
-            'services.mayar.snap_url' => $this->baseUrl,
-        ]);
-
         try {
-            Artisan::call('config:clear');
-        } catch (Throwable $e) {
-            // Abaikan jika config cache tidak tersedia.
+            $this->writeEnv([
+                'MAYAR_API_KEY' => $this->apiKey,
+                'MAYAR_API_TOKEN' => $this->apiKey,
+                'MAYAR_SECRET_KEY' => $this->apiKey,
+                'MAYAR_IS_PRODUCTION' => $this->isProduction ? 'true' : 'false',
+                'MAYAR_BASE_URL' => $this->baseUrl,
+            ]);
+
+            config([
+                'services.mayar.api_key' => $this->apiKey,
+                'services.mayar.key' => $this->apiKey,
+                'services.mayar.token' => $this->apiKey,
+                'services.mayar.secret_key' => $this->apiKey,
+                'services.mayar.is_production' => $this->isProduction,
+                'services.mayar.base_url' => $this->baseUrl,
+                'services.mayar.snap_url' => $this->baseUrl,
+            ]);
+
+            try {
+                Artisan::call('config:clear');
+            } catch (Throwable $e) {
+                // Abaikan jika config cache tidak tersedia.
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan pengaturan: '.$e->getMessage(), variant: 'danger');
+
+            return;
         }
 
         $this->saved = true;
+        \Flux\Flux::toast('Pengaturan pembayaran berhasil disimpan.', variant: 'success');
     }
 
     /**
@@ -164,6 +172,12 @@ new #[Layout('components.layouts.app')] class extends Component
                 <div class="mt-1 break-all font-mono text-[11px] text-on-surface-variant">{{ $this->gateway['base_url'] }}</div>
             </div>
 
+            <div class="mt-4 rounded-lg border border-border-subtle bg-surface-subtle/60 p-3">
+                <div class="text-[12px] font-semibold text-on-surface">Webhook URL (Mayar)</div>
+                <div class="mt-1 break-all font-mono text-[11px] text-on-surface-variant">{{ url('/webhooks/mayar') }}</div>
+                <p class="mt-1 text-[11px] text-on-surface-variant">Daftarkan URL ini di dashboard Mayar (menu Integration/Webhook) agar status transaksi ter-update otomatis.</p>
+            </div>
+
             <div class="mt-4 flex items-center gap-2 rounded border border-primary/20 bg-primary-light p-3 text-[12px] text-primary">
                 <span class="material-symbols-outlined shrink-0 text-[18px]">info</span>
                 <span>Status keseluruhan: <strong>{{ $this->gateway['configured'] ? 'Siap digunakan' : 'Belum dikonfigurasi' }}</strong>. Setelah .env diisi, transaksi otomatis aktif.</span>
@@ -216,7 +230,7 @@ new #[Layout('components.layouts.app')] class extends Component
             </div>
             <div>
                 <label class="mb-1 block text-[12px] font-semibold text-on-surface">Base URL <span class="text-fail-red">*</span></label>
-                <input wire:model="baseUrl" type="url" class="h-9 w-full rounded-lg border border-border-subtle bg-surface px-3 text-[12px] text-on-surface focus:ring-1 focus:ring-primary focus:outline-none" placeholder="https://api.mayar.id/hl/v1">
+                                                    <input wire:model="baseUrl" type="url" class="h-9 w-full rounded-lg border border-border-subtle bg-surface px-3 text-[12px] text-on-surface focus:ring-1 focus:ring-primary focus:outline-none" placeholder="https://api.mayar.id/hl/v2">
                 @error('baseUrl') <p class="mt-1 text-[11px] text-fail-red">{{ $message }}</p> @enderror
             </div>
             <div class="flex items-center gap-2 pt-6">

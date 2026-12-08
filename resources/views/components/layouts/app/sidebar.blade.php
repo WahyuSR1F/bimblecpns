@@ -2,6 +2,14 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
+        <script>
+            (function () {
+                var forceLight = function () { document.documentElement.classList.remove('dark'); };
+                forceLight();
+                document.addEventListener('DOMContentLoaded', forceLight);
+                document.addEventListener('livewire:navigated', forceLight);
+            })();
+        </script>
         @livewireStyles
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -432,7 +440,7 @@
                             <span class="material-symbols-outlined hidden text-[16px] leading-none text-on-surface-variant lg:inline-block">expand_more</span>
                         </button>
 
-                        <flux:menu class="w-[220px]">
+                        <flux:menu class="w-[220px] !bg-white dark:!bg-white !border-zinc-200">
                             <flux:menu.radio.group>
                                 <div class="p-0 text-sm font-normal">
                                     <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -455,7 +463,7 @@
 
                             <flux:menu.separator />
 
-                            <flux:menu.item as="button" type="button" icon="arrow-right-start-on-rectangle" class="w-full" @click="confirmLogout = true">
+                            <flux:menu.item as="button" type="button" icon="arrow-right-start-on-rectangle" variant="danger" class="w-full text-rose-600 hover:bg-rose-50 [&_[data-flux-menu-item-icon]]:text-rose-600" @click="confirmLogout = true">
                                 {{ __('Log Out') }}
                             </flux:menu.item>
                         </flux:menu>
@@ -506,6 +514,8 @@
                 </div>
             </div>
         </template>
+
+        <flux:toast />
 
         @livewireScripts
         @fluxScripts

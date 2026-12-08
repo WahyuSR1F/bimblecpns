@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Transaction;
+use App\Services\MayarService;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
 use Livewire\Volt\Component;
 
@@ -7,11 +10,82 @@ new #[Layout('components.layouts.landing', ['title' => 'Pembayaran Berhasil & Ak
 {
     public string $plan;
 
+    public ?string $reference = null;
+
+    public ?Transaction $transaction = null;
+
+    public ?string $statusMessage = null;
+
     public function mount(string $plan): void
     {
         abort_unless(is_array(config('plans.'.$plan)), 404);
 
         $this->plan = $plan;
+        $this->reference = request()->query('reference');
+
+        $this->loadTransaction();
+    }
+
+    public function loadTransaction(): void
+    {
+        if (! $this->reference) {
+            $this->transaction = null;
+
+            return;
+        }
+
+        $this->transaction = Transaction::query()
+            ->where('reference', $this->reference)
+            ->where('customer_email', Auth::user()?->email)
+            ->latest('id')
+            ->first();
+    }
+
+    public function checkPayment(): void
+    {
+        $this->statusMessage = null;
+        $this->loadTransaction();
+
+        if (! $this->transaction || ! $this->transaction->provider_reference) {
+            $this->statusMessage = 'Transaksi belum ditemukan atau belum memiliki referensi Mayar.';
+
+            return;
+        }
+
+        try {
+            $remote = app(MayarService::class)->getTransaction($this->transaction->provider_reference);
+        } catch (\Throwable $exception) {
+            $this->statusMessage = 'Gagal memeriksa status pembayaran: '.$exception->getMessage();
+
+            return;
+        }
+
+        $status = strtolower((string) ($remote['status'] ?? ''));
+
+        if (in_array($status, ['paid', 'settled', 'success'], true)) {
+            $this->transaction->update([
+                'status' => 'paid',
+                'paid_at' => $this->transaction->paid_at ?: now(),
+                'settled_at' => $this->transaction->settled_at ?: now(),
+                'payment_channel' => $this->transaction->payment_channel ?: ($remote['paymentMethod'] ?? null),
+                'metadata' => array_merge($this->transaction->metadata ?? [], ['verified_transaction' => $remote]),
+            ]);
+            $this->statusMessage = 'Pembayaran terverifikasi. Akses paket aktif.';
+        } elseif (in_array($status, ['expired', 'failed', 'cancelled'], true)) {
+            $mapped = $status === 'expired' ? 'expired' : 'failed';
+            $this->transaction->update([
+                'status' => $mapped,
+                'metadata' => array_merge($this->transaction->metadata ?? [], ['verified_transaction' => $remote]),
+            ]);
+            $this->statusMessage = 'Status pembayaran: '.$status.'.';
+        } else {
+            $this->transaction->update([
+                'metadata' => array_merge($this->transaction->metadata ?? [], ['verified_transaction' => $remote]),
+            ]);
+            $this->statusMessage = 'Pembayaran masih menunggu konfirmasi (status: '.($status ?: 'unknown').').';
+        }
+
+        $this->loadTransaction();
     }
 
     /**
@@ -120,6 +194,31 @@ new #[Layout('components.layouts.landing', ['title' => 'Pembayaran Berhasil & Ak
             </div>
         </div>
     </header>
+
+    @if ($reference)
+        <div class="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+            <div class="rounded-xl border border-outline-variant/70 bg-white p-4 text-[12px] shadow-sm">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="font-bold text-on-surface">Status Pembayaran Mayar</p>
+                        <p class="text-on-surface-variant">
+                            Referensi: <span class="font-mono font-semibold text-primary">{{ $reference }}</span>
+                            @if ($transaction?->status)
+                                — <span class="font-semibold">{{ $transaction->statusLabel() }}</span>
+                            @endif
+                        </p>
+                        @if ($statusMessage)
+                            <p class="mt-1 text-primary-container">{{ $statusMessage }}</p>
+                        @endif
+                    </div>
+                    <button type="button" wire:click="checkPayment" class="inline-flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-2 text-xs font-bold text-on-primary hover:bg-primary">
+                        <span class="material-symbols-outlined text-[16px]">refresh</span>
+                        Cek Status Pembayaran
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {{-- Instant activation badge --}}

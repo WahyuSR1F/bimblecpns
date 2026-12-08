@@ -18,6 +18,7 @@ new class extends Component {
 
         tap(Auth::user(), $logout(...))->delete();
 
+        \Flux\Flux::toast('Akun berhasil dihapus.', variant: 'success');
         $this->redirect('/', navigate: true);
     }
 }; ?>

@@ -229,11 +229,18 @@ new #[Layout('components.layouts.app')] class extends Component
         $packet->status = $validated['packetForm']['status'];
         $packet->duration_minutes = $validated['packetForm']['duration_minutes'] ?? null;
         $packet->allowed_plans = array_values(array_unique($validated['packetForm']['allowed_plans']));
-        $packet->save();
 
-        session()->flash('success', $this->editingPacketId !== null
-            ? 'Paket soal berhasil diperbarui.'
-            : 'Paket soal berhasil ditambahkan.');
+        try {
+            $packet->save();
+            \Flux\Flux::toast($this->editingPacketId !== null
+                ? 'Paket soal berhasil diperbarui.'
+                : 'Paket soal berhasil ditambahkan.', variant: 'success');
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan paket soal: '.$e->getMessage(), variant: 'danger');
+
+            return;
+        }
 
         $this->selectedPacketId = $packet->id;
         $this->closePacketModal();
@@ -352,11 +359,18 @@ new #[Layout('components.layouts.app')] class extends Component
         $question->answer_key = $validated['questionForm']['answer_key'];
         $question->explanation = $validated['questionForm']['explanation'] ?: null;
         $question->options = $options;
-        $question->save();
 
-        session()->flash('success', $this->editingQuestionId !== null
-            ? 'Soal berhasil diperbarui.'
-            : 'Soal berhasil ditambahkan ke paket.');
+        try {
+            $question->save();
+            \Flux\Flux::toast($this->editingQuestionId !== null
+                ? 'Soal berhasil diperbarui.'
+                : 'Soal berhasil ditambahkan ke paket.', variant: 'success');
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan soal: '.$e->getMessage(), variant: 'danger');
+
+            return;
+        }
 
         $this->closeQuestionModal();
         unset($this->packets);
@@ -393,8 +407,16 @@ new #[Layout('components.layouts.app')] class extends Component
                 return;
             }
 
-            $this->deleteQuestionTarget->delete();
-            session()->flash('success', 'Soal berhasil dihapus.');
+            try {
+                $this->deleteQuestionTarget->delete();
+                \Flux\Flux::toast('Soal berhasil dihapus.', variant: 'success');
+            } catch (\Throwable $e) {
+                report($e);
+                \Flux\Flux::toast('Gagal menghapus soal: '.$e->getMessage(), variant: 'danger');
+
+                return;
+            }
+
             $this->closeDeleteConfirm();
             unset($this->packets);
 
@@ -407,8 +429,15 @@ new #[Layout('components.layouts.app')] class extends Component
 
         $deletedSelected = $this->selectedPacketId === $this->deleteTarget->id;
 
-        $this->deleteTarget->delete();
-        session()->flash('success', 'Paket soal berhasil dihapus.');
+        try {
+            $this->deleteTarget->delete();
+            \Flux\Flux::toast('Paket soal berhasil dihapus.', variant: 'success');
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus paket soal: '.$e->getMessage(), variant: 'danger');
+
+            return;
+        }
 
         if ($deletedSelected) {
             $this->selectedPacketId = null;
@@ -473,7 +502,7 @@ new #[Layout('components.layouts.app')] class extends Component
 
         ImportPacketQuestionsJob::dispatchSync($this->selectedPacketId, $path, 'local');
 
-        session()->flash('success', 'Import soal sedang diproses. Progress dapat dilihat pada notifikasi admin.');
+        \Flux\Flux::toast('Import soal sedang diproses. Progress dapat dilihat pada notifikasi admin.', variant: 'success');
         $this->closeImportModal();
         unset($this->packets);
     }

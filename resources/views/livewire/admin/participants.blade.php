@@ -310,10 +310,19 @@ new #[Layout('components.layouts.app')] class extends Component
         $validated = $this->validate($this->participantRules());
         $data = $this->normalizedParticipantData($validated['participantForm']);
 
-        if ($this->editingParticipantId !== null) {
-            Participant::findOrFail($this->editingParticipantId)->update($data);
-        } else {
-            Participant::create($data);
+        try {
+            if ($this->editingParticipantId !== null) {
+                Participant::findOrFail($this->editingParticipantId)->update($data);
+                \Flux\Flux::toast('Peserta berhasil diperbarui.', variant: 'success');
+            } else {
+                Participant::create($data);
+                \Flux\Flux::toast('Peserta berhasil dibuat.', variant: 'success');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan peserta: '.$e->getMessage(), variant: 'danger');
+
+            return;
         }
 
         $this->closeParticipantModal();
@@ -340,8 +349,14 @@ new #[Layout('components.layouts.app')] class extends Component
             return;
         }
 
-        Participant::findOrFail($this->deleteTargetId)->delete();
-        $this->closeDeleteConfirm();
+        try {
+            Participant::findOrFail($this->deleteTargetId)->delete();
+            \Flux\Flux::toast('Peserta berhasil dihapus.', variant: 'success');
+            $this->closeDeleteConfirm();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus peserta: '.$e->getMessage(), variant: 'danger');
+        }
     }
 
     /**

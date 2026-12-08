@@ -29,9 +29,9 @@ test('payment success is not available for unknown packages', function () {
         ->assertNotFound();
 });
 
-test('the checkout button links to the payment success page', function () {
+test('the checkout button triggers mayar payment creation', function () {
     $this->actingAs(User::factory()->create())
         ->get('/user/paket-belajar/bronze/checkout')
         ->assertOk()
-        ->assertSee('/user/paket-belajar/bronze/pembayaran-berhasil', false);
+        ->assertSee('wire:click="pay"', false);
 });

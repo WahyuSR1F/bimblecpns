@@ -133,16 +133,16 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
 
             if ($this->editingFlyerId !== null) {
                 Flyer::findOrFail($this->editingFlyerId)->update($data);
-                session()->flash('success', 'Flayer berhasil diperbarui.');
+                \Flux\Flux::toast('Flayer berhasil diperbarui.', variant: 'success');
             } else {
                 Flyer::create($data);
-                session()->flash('success', 'Flayer berhasil disimpan.');
+                \Flux\Flux::toast('Flayer berhasil disimpan.', variant: 'success');
             }
 
             $this->closeFlyerModal();
         } catch (\Throwable $e) {
             report($e);
-            session()->flash('error', 'Gagal menyimpan flayer: '.$e->getMessage());
+            \Flux\Flux::toast('Gagal menyimpan flayer: '.$e->getMessage(), variant: 'danger');
         }
     }
 
@@ -167,8 +167,14 @@ new #[\Livewire\Attributes\Layout('components.layouts.app')] class extends Compo
             return;
         }
 
-        Flyer::findOrFail($this->deleteTargetId)->delete();
-        $this->closeDeleteConfirm();
+        try {
+            Flyer::findOrFail($this->deleteTargetId)->delete();
+            \Flux\Flux::toast('Flayer berhasil dihapus.', variant: 'success');
+            $this->closeDeleteConfirm();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus flayer: '.$e->getMessage(), variant: 'danger');
+        }
     }
 
     protected function flyerRules(): array

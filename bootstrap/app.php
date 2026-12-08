@@ -19,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
+        $middleware->validateCsrfTokens(except: [
+            'webhooks/mayar',
+            'webhooks/mayar/*',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

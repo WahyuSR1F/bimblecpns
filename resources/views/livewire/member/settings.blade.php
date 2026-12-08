@@ -122,6 +122,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pengaturan Akun — ASNVE
 
         $this->loadProfile();
         $this->profileSaved = true;
+        \Flux\Flux::toast('Profil berhasil diperbarui.', variant: 'success');
     }
 
     /**
@@ -141,6 +142,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pengaturan Akun — ASNVE
 
         $this->reset('currentPassword', 'newPassword', 'newPasswordConfirmation');
         $this->passwordSaved = true;
+        \Flux\Flux::toast('Kata sandi berhasil diperbarui.', variant: 'success');
     }
 
     /**
@@ -153,6 +155,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pengaturan Akun — ASNVE
 
         $this->twoFactorEnabled = (bool) $profile->two_factor_enabled;
         $this->preferencesSaved = true;
+        \Flux\Flux::toast('Preferensi berhasil diperbarui.', variant: 'success');
     }
 
     /**
@@ -176,6 +179,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pengaturan Akun — ASNVE
 
         $this->{$field} = (bool) $profile->{$column};
         $this->preferencesSaved = true;
+        \Flux\Flux::toast('Preferensi notifikasi diperbarui.', variant: 'success');
     }
 
     /**
@@ -190,6 +194,7 @@ new #[Layout('components.layouts.member', ['title' => 'Pengaturan Akun — ASNVE
             ->delete();
 
         $this->sessionsCleared = true;
+        \Flux\Flux::toast('Sesi lain berhasil diakhiri.', variant: 'success');
     }
 
     /**

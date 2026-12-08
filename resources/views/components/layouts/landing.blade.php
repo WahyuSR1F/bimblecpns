@@ -55,6 +55,8 @@
     <body class="bg-surface font-body-md text-body-md text-on-surface antialiased">
         {{ $slot }}
 
+        <flux:toast />
+
         @livewireScripts
     </body>
 </html>

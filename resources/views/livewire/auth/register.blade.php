@@ -68,6 +68,8 @@ new #[Layout('components.layouts.landing', ['title' => 'Daftar Akun — ASNVERSE
 
         $user = User::create($validated);
 
+        \Flux\Flux::toast('Akun berhasil dibuat. Selamat datang!', variant: 'success');
+
         $user->assignRole(UserRole::Member->value);
 
         event(new Registered($user));

@@ -17,6 +17,8 @@ new #[Layout('components.layouts.landing', ['title' => 'Checkout Pembayaran Pake
 
     public ?string $voucherError = null;
 
+    public ?string $paymentError = null;
+
     public function mount(string $plan): void
     {
         abort_unless(is_array(config('plans.'.$plan)), 404);
@@ -150,6 +152,97 @@ new #[Layout('components.layouts.landing', ['title' => 'Checkout Pembayaran Pake
     public function selectedMethodName(): string
     {
         return $this->paymentMethods()[$this->paymentMethod]['name'] ?? '-';
+    }
+
+    public function pay(): void
+    {
+        $this->paymentError = null;
+
+        if (! $this->agreed) {
+            $this->paymentError = 'Anda harus menyetujui syarat dan ketentuan terlebih dahulu.';
+
+            return;
+        }
+
+        $user = auth()->user();
+        $plan = $this->plan();
+        $totals = $this->totals();
+        $package = \App\Models\Package::query()->where('slug', $this->plan)->first();
+
+        $transaction = \App\Models\Transaction::create([
+            'reference' => \App\Models\Transaction::generateReference(),
+            'package_id' => $package?->id,
+            'customer_name' => $user->name,
+            'customer_email' => $user->email,
+            'customer_phone' => $user->phone,
+            'amount' => $totals['list_price'],
+            'discount_amount' => $totals['discount'],
+            'admin_fee' => $totals['fee'],
+            'total_amount' => $totals['total'],
+            'currency' => 'IDR',
+            'status' => 'pending',
+            'payment_provider' => 'mayar',
+            'payment_method' => $this->paymentMethod,
+            'notes' => 'Checkout paket '.$plan['name'],
+        ]);
+
+        try {
+            $mayar = app(\App\Services\MayarService::class);
+
+            $remote = $mayar->createInvoice([
+                'name' => $user->name,
+                'email' => $user->email,
+                'mobile' => $user->phone ?: '081200000000',
+                'description' => 'Pembayaran '.$plan['name'],
+                'expiredAt' => now()->addHours(2)->utc()->toIso8601String(),
+                'items' => [
+                    [
+                        'quantity' => 1,
+                        'rate' => $totals['total'],
+                        'description' => $plan['name'],
+                    ],
+                ],
+                'extraData' => [
+                    'reference' => $transaction->reference,
+                    'plan' => $this->plan,
+                    'user_id' => $user->id,
+                ],
+                'redirectUrl' => route('member.payment-success', ['plan' => $this->plan]).'?reference='.$transaction->reference,
+            ]);
+        } catch (\Throwable $exception) {
+            $transaction->update([
+                'status' => 'failed',
+                'failure_reason' => $exception->getMessage(),
+            ]);
+
+            $this->paymentError = 'Gagal membuat pembayaran: '.$exception->getMessage();
+            \Flux\Flux::toast($this->paymentError, variant: 'danger');
+
+            return;
+        }
+
+        $transaction->update([
+            'provider_reference' => $remote['transactionId'] ?? $remote['id'] ?? null,
+            'payment_url' => $remote['link'] ?? null,
+            'expired_at' => isset($remote['expiredAt'])
+                ? \Carbon\Carbon::createFromTimestampMs((int) $remote['expiredAt'])
+                : now()->addHours(2),
+            'metadata' => ['mayar' => $remote],
+        ]);
+
+        if (filled($remote['link'] ?? null)) {
+            $this->redirect($remote['link']);
+
+            return;
+        }
+
+        $this->paymentError = 'Link pembayaran Mayar tidak tersedia.';
+        \Flux\Flux::toast($this->paymentError, variant: 'danger');
+    }
+
+    public function checkout(): void
+    {
+        $this->pay();
     }
 }; ?>
 
@@ -447,9 +540,16 @@ new #[Layout('components.layouts.landing', ['title' => 'Checkout Pembayaran Pake
                     </div>
 
                     <div class="mt-5">
-                        <a
-                            href="{{ $agreed ? route('member.payment-success', $this->plan) : '#' }}"
-                            @if ($agreed) wire:navigate @else aria-disabled="true" tabindex="-1" @endif
+                        @if ($paymentError)
+                            <p class="mb-3 flex items-center gap-1.5 text-[11px] font-medium text-error">
+                                <span class="material-symbols-outlined text-[15px]">error</span>
+                                <span>{{ $paymentError }}</span>
+                            </p>
+                        @endif
+                        <button
+                            type="button"
+                            wire:click="pay"
+                            @disabled(! $agreed)
                             @class([
                                 'flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-bold shadow-sm transition duration-150',
                                 'bg-primary-container text-on-primary hover:bg-primary hover:shadow' => $agreed,
@@ -458,7 +558,7 @@ new #[Layout('components.layouts.landing', ['title' => 'Checkout Pembayaran Pake
                         >
                             <span class="material-symbols-outlined text-[18px]">lock</span>
                             <span>Bayar Sekarang via QRIS / VA</span>
-                        </a>
+                        </button>
                         <p class="mt-2 flex items-center justify-center gap-1 text-center text-[11px] text-outline">
                             <span class="material-symbols-outlined text-[14px]">lock</span>
                             Jaminan Transaksi Terenkripsi &amp; Verifikasi Aman

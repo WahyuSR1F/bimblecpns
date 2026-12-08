@@ -248,10 +248,19 @@ new #[Layout('components.layouts.app')] class extends Component
         $data = $this->normalizedEventData($validated['eventForm']);
         $data['slug'] = Event::generateSlug($data['title'], $this->editingEventId);
 
-        if ($this->editingEventId !== null) {
-            Event::findOrFail($this->editingEventId)->update($data);
-        } else {
-            Event::create($data);
+        try {
+            if ($this->editingEventId !== null) {
+                Event::findOrFail($this->editingEventId)->update($data);
+                \Flux\Flux::toast('Event berhasil diperbarui.', variant: 'success');
+            } else {
+                Event::create($data);
+                \Flux\Flux::toast('Event berhasil dibuat.', variant: 'success');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan event: '.$e->getMessage(), variant: 'danger');
+
+            return;
         }
 
         $this->closeEventModal();
@@ -278,8 +287,14 @@ new #[Layout('components.layouts.app')] class extends Component
             return;
         }
 
-        Event::findOrFail($this->deleteTargetId)->delete();
-        $this->closeDeleteConfirm();
+        try {
+            Event::findOrFail($this->deleteTargetId)->delete();
+            \Flux\Flux::toast('Event berhasil dihapus.', variant: 'success');
+            $this->closeDeleteConfirm();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus event: '.$e->getMessage(), variant: 'danger');
+        }
     }
 
     /**

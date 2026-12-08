@@ -33,6 +33,8 @@
     <body class="bg-surface text-on-surface antialiased h-screen overflow-hidden text-sm select-none">
         {{ $slot }}
 
+        <flux:toast />
+
         @livewireScripts
     </body>
 </html>

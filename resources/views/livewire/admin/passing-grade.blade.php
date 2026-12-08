@@ -185,10 +185,19 @@ new #[Layout('components.layouts.app')] class extends Component
 
         $data = $this->normalizedCategoryData($validated['categoryForm']);
 
-        if ($this->editingCategoryId !== null) {
-            ExamCategory::query()->findOrFail($this->editingCategoryId)->update($data);
-        } else {
-            ExamCategory::query()->create($data);
+        try {
+            if ($this->editingCategoryId !== null) {
+                ExamCategory::query()->findOrFail($this->editingCategoryId)->update($data);
+                \Flux\Flux::toast('Kategori berhasil diperbarui.', variant: 'success');
+            } else {
+                ExamCategory::query()->create($data);
+                \Flux\Flux::toast('Kategori berhasil dibuat.', variant: 'success');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan kategori: '.$e->getMessage(), variant: 'danger');
+
+            return;
         }
 
         $this->closeCategoryModal();
@@ -199,6 +208,7 @@ new #[Layout('components.layouts.app')] class extends Component
         $category = ExamCategory::query()->findOrFail($categoryId);
 
         $category->update(['is_active' => ! $category->is_active]);
+        \Flux\Flux::toast('Status kategori berhasil diperbarui.', variant: 'success');
     }
 
     public function confirmDelete(int $categoryId): void
@@ -241,8 +251,14 @@ new #[Layout('components.layouts.app')] class extends Component
             return;
         }
 
-        $category->delete();
-        $this->closeDeleteConfirm();
+        try {
+            $category->delete();
+            \Flux\Flux::toast('Kategori berhasil dihapus.', variant: 'success');
+            $this->closeDeleteConfirm();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus kategori: '.$e->getMessage(), variant: 'danger');
+        }
     }
 
     public function requestCloseCategoryModal(bool $force = false): void

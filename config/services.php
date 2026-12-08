@@ -39,10 +39,11 @@ return [
         'key' => env('MAYAR_API_KEY'),
         'token' => env('MAYAR_API_TOKEN', env('MAYAR_API_KEY')),
         'secret_key' => env('MAYAR_SECRET_KEY', env('MAYAR_API_KEY')),
+        'webhook_token' => env('MAYAR_WEBHOOK_TOKEN', env('MAYAR_SECRET_KEY', env('MAYAR_API_KEY'))),
         'is_production' => (bool) env('MAYAR_IS_PRODUCTION', false),
-        'base_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v1'),
+        'base_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v2'),
         'redirect_url' => env('MAYAR_REDIRECT_URL'),
-        'snap_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v1'),
+        'snap_url' => env('MAYAR_BASE_URL', 'https://api.mayar.id/hl/v2'),
     ],
 
     'midtrans' => [

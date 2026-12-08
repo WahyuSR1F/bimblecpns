@@ -34,6 +34,7 @@ new #[Layout('components.layouts.app')] class extends Component {
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
+        \Flux\Flux::toast('Kata sandi berhasil diperbarui.', variant: 'success');
         $this->dispatch('password-updated');
     }
 }; ?>

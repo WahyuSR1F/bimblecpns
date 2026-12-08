@@ -300,10 +300,19 @@ new #[Layout('components.layouts.app')] class extends Component
         $validated = $this->validate($this->packageRules());
         $data = $this->normalizedPackageData($validated['packageForm']);
 
-        if ($this->editingPackageId !== null) {
-            Package::findOrFail($this->editingPackageId)->update($data);
-        } else {
-            Package::create($data);
+        try {
+            if ($this->editingPackageId !== null) {
+                Package::findOrFail($this->editingPackageId)->update($data);
+                \Flux\Flux::toast('Paket berhasil diperbarui.', variant: 'success');
+            } else {
+                Package::create($data);
+                \Flux\Flux::toast('Paket berhasil dibuat.', variant: 'success');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan paket: '.$e->getMessage(), variant: 'danger');
+
+            return;
         }
 
         $this->closePackageModal();
@@ -330,8 +339,14 @@ new #[Layout('components.layouts.app')] class extends Component
             return;
         }
 
-        Package::findOrFail($this->deleteTargetId)->delete();
-        $this->closeDeleteConfirm();
+        try {
+            Package::findOrFail($this->deleteTargetId)->delete();
+            \Flux\Flux::toast('Paket berhasil dihapus.', variant: 'success');
+            $this->closeDeleteConfirm();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menghapus paket: '.$e->getMessage(), variant: 'danger');
+        }
     }
 
     public function duplicatePackage(int $packageId): void
@@ -344,6 +359,7 @@ new #[Layout('components.layouts.app')] class extends Component
         $copy->status = 'draft';
         $copy->enrolled_count = 0;
         $copy->save();
+        \Flux\Flux::toast('Paket berhasil diduplikasi.', variant: 'success');
     }
 
     /**

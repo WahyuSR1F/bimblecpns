@@ -467,6 +467,8 @@
 
         <x-loading-overlay />
 
+        <flux:toast />
+
         @livewireScripts
     </body>
 </html>

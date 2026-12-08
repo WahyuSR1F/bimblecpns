@@ -96,13 +96,20 @@ new #[Layout('components.layouts.app')] class extends Component
             ->values()
             ->all();
 
-        $role->syncPermissions($permissions);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        try {
+            $role->syncPermissions($permissions);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal menyimpan izin: '.$e->getMessage(), variant: 'danger');
+
+            return;
+        }
 
         unset($this->roles, $this->totalPermissions);
         $this->syncMatrixFromRoles();
         $this->saved = true;
-        $this->dispatch('toast', message: 'Izin peran '.$roleName.' berhasil disimpan.', type: 'success');
+        \Flux\Flux::toast('Izin peran '.$roleName.' berhasil disimpan.', variant: 'success');
     }
 
     public function save(): void
@@ -130,11 +137,19 @@ new #[Layout('components.layouts.app')] class extends Component
     {
         Gate::authorize('roles.manage');
 
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        try {
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        } catch (\Throwable $e) {
+            report($e);
+            \Flux\Flux::toast('Gagal membersihkan cache: '.$e->getMessage(), variant: 'danger');
+
+            return;
+        }
+
         unset($this->roles, $this->totalPermissions);
         $this->syncMatrixFromRoles();
         $this->saved = false;
-        $this->dispatch('toast', message: 'Cache izin berhasil dibersihkan.', type: 'success');
+        \Flux\Flux::toast('Cache izin berhasil dibersihkan.', variant: 'success');
     }
 
     private function syncMatrixFromRoles(): void

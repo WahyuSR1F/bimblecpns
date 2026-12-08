@@ -56,6 +56,7 @@ new #[Layout('components.layouts.app')] class extends Component
         ]);
 
         $this->saved = true;
+        \Flux\Flux::toast('Pengaturan anti-cheat berhasil disimpan.', variant: 'success');
     }
 
     /**

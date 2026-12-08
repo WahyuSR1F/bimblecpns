@@ -48,6 +48,7 @@ new #[Layout('components.layouts.app')] class extends Component {
 
         $user->save();
 
+        \Flux\Flux::toast('Profil berhasil diperbarui.', variant: 'success');
         $this->dispatch('profile-updated', name: $user->name);
     }
 
